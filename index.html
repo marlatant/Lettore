@@ -1,0 +1,3027 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lettore Spartiti</title>
+  <style>
+    /* ========== DESIGN SYSTEM - CSS VARIABLES ========== */
+    :root {
+      /* Colors */
+      --primary: #3498db;
+      --primary-dark: #2980b9;
+      --primary-light: #5dade2;
+      --success: #27ae60;
+      --danger: #e74c3c;
+      --warning: #f39c12;
+      --info: #1abc9c;
+
+      /* Neutrals */
+      --gray-50: #f8f9fa;
+      --gray-100: #ecf0f1;
+      --gray-200: #dee2e6;
+      --gray-300: #bdc3c7;
+      --gray-400: #95a5a6;
+      --gray-500: #7f8c8d;
+      --gray-600: #6c757d;
+      --gray-700: #495057;
+      --gray-800: #343a40;
+      --gray-900: #2c3e50;
+
+      /* Spacing */
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 12px;
+      --space-lg: 16px;
+      --space-xl: 24px;
+      --space-2xl: 32px;
+
+      /* Border Radius */
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --radius-full: 9999px;
+
+      /* Shadows */
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+      --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+      --shadow-xl: 0 20px 25px rgba(0,0,0,0.15);
+
+      /* Typography */
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SF Mono", Monaco, "Cascadia Code", "Roboto Mono", Consolas, monospace;
+    }
+
+    /* ========== RESET & BASE ========== */
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{
+      font-family:var(--font-sans);
+      background:linear-gradient(135deg,#1e3c72 0%,#2a5298 100%);
+      color:var(--gray-900);
+      height:100vh;
+      overflow:hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ========== LAYOUT ========== */
+    .container{
+      display:flex;
+      height:100vh;
+      overflow:hidden;
+    }
+
+    .sidebar{
+  width:380px;
+  min-width:380px; 
+  /* 💡 Aggiungi la proprietà Flexbox per la rigidità (Shrink/Grow) */
+  flex-shrink: 0;
+  flex-grow: 0;
+  background:rgba(255,255,255,.98);
+  backdrop-filter:blur(20px);
+  box-shadow:var(--shadow-xl);
+  padding:var(--space-lg);
+  overflow-y:auto;
+  overflow-x:hidden;
+    }
+
+    .main-content{
+  flex:1;
+  padding:var(--space-xl);
+  display:flex;
+  flex-direction:column;
+  min-width: 0;
+  overflow:hidden;
+    }
+    /* ========== TYPOGRAPHY ========== */
+    .title{
+      text-align:center;
+      font-size:22px;
+      font-weight:700;
+      color:var(--gray-900);
+      margin-bottom:var(--space-xl);
+      padding:var(--space-md) 0;
+      border-bottom:3px solid var(--primary);
+    }
+
+    /* ========== CARD SYSTEM ========== */
+    .card{
+      background:white;
+      border-radius:var(--radius-lg);
+      padding:var(--space-lg);
+      margin-bottom:var(--space-lg);
+      box-shadow:var(--shadow-md);
+      border:1px solid var(--gray-200);
+      transition:all 0.2s ease;
+    }
+
+    .card:hover{
+      box-shadow:var(--shadow-lg);
+    }
+
+    .card-header{
+      display:flex;
+      align-items:center;
+      gap:var(--space-sm);
+      margin-bottom:var(--space-md);
+      padding-bottom:var(--space-md);
+      border-bottom:2px solid var(--gray-100);
+    }
+
+    .card-icon{
+      font-size:20px;
+    }
+
+    .card-title{
+      font-size:15px;
+      font-weight:700;
+      color:var(--gray-900);
+      text-transform:uppercase;
+      letter-spacing:0.5px;
+      margin:0;
+    }
+
+    .card-body{
+      display:flex;
+      flex-direction:column;
+      gap:var(--space-md);
+    }
+
+    /* Badge status indicator */
+    .status-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:var(--space-xs);
+      padding:var(--space-xs) var(--space-sm);
+      border-radius:var(--radius-full);
+      font-size:10px;
+      font-weight:600;
+      text-transform:uppercase;
+      letter-spacing:0.5px;
+      margin-left:auto;
+    }
+
+    .status-badge.success{
+      background:rgba(39,174,96,0.1);
+      color:var(--success);
+    }
+
+    .status-badge.warning{
+      background:rgba(243,156,18,0.1);
+      color:var(--warning);
+    }
+
+    .status-badge.danger{
+      background:rgba(231,76,60,0.1);
+      color:var(--danger);
+    }
+    /* ========== BUTTONS ========== */
+    .btn{
+      padding:var(--space-sm) var(--space-lg);
+      border:none;
+      border-radius:var(--radius-md);
+      cursor:pointer;
+      font-size:13px;
+      font-weight:600;
+      transition:all 0.2s ease;
+      white-space:nowrap;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:var(--space-xs);
+    }
+
+    .btn-primary{
+      background:var(--primary);
+      color:white;
+    }
+
+    .btn-primary:hover{
+      background:var(--primary-dark);
+      transform:translateY(-1px);
+      box-shadow:var(--shadow-md);
+    }
+
+    .btn-success{
+      background:var(--success);
+      color:white;
+    }
+
+    .btn-success:hover{
+      background:#229954;
+      transform:translateY(-1px);
+      box-shadow:var(--shadow-md);
+    }
+
+    .btn-danger{
+      background:var(--danger);
+      color:white;
+    }
+
+    .btn-danger:hover{
+      background:#c0392b;
+      transform:translateY(-1px);
+      box-shadow:var(--shadow-md);
+    }
+
+    .btn-warning{
+      background:var(--warning);
+      color:white;
+    }
+
+    .btn-warning:hover{
+      background:#e67e22;
+      transform:translateY(-1px);
+      box-shadow:var(--shadow-md);
+    }
+
+    .btn:disabled{
+      background:var(--gray-300);
+      cursor:not-allowed;
+      transform:none;
+      opacity:0.6;
+    }
+
+    .btn-group{
+      display:flex;
+      gap:var(--space-sm);
+    }
+
+    .btn-full{
+      width:100%;
+    }
+
+    /* ========== TAB SYSTEM ========== */
+    .tabs{
+      display:flex;
+      gap:var(--space-xs);
+      background:var(--gray-100);
+      padding:var(--space-xs);
+      border-radius:var(--radius-md);
+      margin-bottom:var(--space-lg);
+    }
+
+    .tab{
+      flex:1;
+      padding:var(--space-md);
+      border:none;
+      background:transparent;
+      border-radius:var(--radius-sm);
+      cursor:pointer;
+      font-size:12px;
+      font-weight:600;
+      color:var(--gray-600);
+      transition:all 0.2s ease;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:var(--space-xs);
+    }
+
+    .tab:hover{
+      background:rgba(255,255,255,0.5);
+      color:var(--gray-900);
+    }
+
+    .tab.active{
+      background:white;
+      color:var(--primary);
+      box-shadow:var(--shadow-sm);
+    }
+
+    .tab-content{
+      display:none;
+    }
+
+    .tab-content.active{
+      display:block;
+      animation:fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn{
+      from{
+        opacity:0;
+        transform:translateY(10px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+    /* ========== COLLAPSIBLE/ACCORDION ========== */
+    .collapsible{
+      background:var(--gray-50);
+      border-radius:var(--radius-md);
+      padding:var(--space-sm);
+      margin-top:var(--space-md);
+    }
+
+    .collapsible-header{
+      cursor:pointer;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:var(--space-sm);
+      border-radius:var(--radius-sm);
+      user-select:none;
+      font-size:12px;
+      font-weight:600;
+      color:var(--gray-700);
+      transition:background 0.2s ease;
+    }
+
+    .collapsible-header:hover{
+      background:var(--gray-100);
+    }
+
+    .collapsible-icon{
+      transition:transform 0.3s ease;
+    }
+
+    .collapsible-icon.open{
+      transform:rotate(180deg);
+    }
+
+    .collapsible-content{
+      max-height:0;
+      overflow:hidden;
+      transition:max-height 0.3s ease;
+    }
+
+    .collapsible-content.open{
+      max-height:1000px;
+      padding-top:var(--space-md);
+    }
+    /* ========== FORM ELEMENTS ========== */
+    input[type="text"],
+    input[type="number"],
+    input[type="file"],
+    select{
+      width:100%;
+      padding:var(--space-sm);
+      border:1px solid var(--gray-300);
+      border-radius:var(--radius-md);
+      font-size:13px;
+      transition:all 0.2s ease;
+    }
+
+    input:focus,
+    select:focus{
+      outline:none;
+      border-color:var(--primary);
+      box-shadow:0 0 0 3px rgba(52,152,219,0.1);
+    }
+
+    .form-group{
+      display:flex;
+      flex-direction:column;
+      gap:var(--space-xs);
+    }
+
+    .form-label{
+      font-size:12px;
+      font-weight:600;
+      color:var(--gray-700);
+    }
+
+    .form-row{
+      display:flex;
+      gap:var(--space-sm);
+      align-items:center;
+    }
+
+    /* ========== UTILITIES ========== */
+    .hidden{display:none!important}
+    .flex{display:flex}
+    .flex-col{flex-direction:column}
+    .items-center{align-items:center}
+    .justify-between{justify-content:space-between}
+    .gap-sm{gap:var(--space-sm)}
+    .gap-md{gap:var(--space-md)}
+    .w-full{width:100%}
+    .text-center{text-align:center}
+    .text-sm{font-size:12px}
+    .font-bold{font-weight:700}
+
+    .control-buttons{display:flex;gap:var(--space-sm);justify-content:center}
+    .control-btn{width:45px;height:45px;border-radius:50%;border:none;cursor:pointer;font-size:18px;color:#fff;background:#27ae60;transition:all .3s ease;flex-shrink:0}
+    .control-btn:hover{transform:scale(1.1);box-shadow:0 3px 8px rgba(0,0,0,.3)}
+    .control-btn:disabled{background:#bdc3c7;cursor:not-allowed;transform:none;box-shadow:none}
+    .progress-bar{width:100%;height:6px;background:#ecf0f1;border-radius:3px;cursor:pointer;margin:10px 0;position:relative}
+    .progress-fill{height:100%;background:#3498db;border-radius:3px;width:0%;transition:width .1s ease}
+    .time-display{display:flex;justify-content:space-between;font-size:11px;color:#7f8c8d;margin-bottom:8px}
+    .pdf-viewer{
+  flex: 1; /* <-- 🥇 REGOLA CRUCIALE: Prende tutto lo spazio verticale rimanente nel main-content */
+  
+  /* Stili aggiustati per il layout interno */
+  background: #ffffff;
+  border-radius: 15px;
+  box-shadow: var(--shadow-lg);
+  overflow: auto;
+  position: relative;
+  
+  /* Centra il canvas al suo interno */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+    .pdf-canvas{
+  display:block;
+  max-width:calc(100% - 40px);
+  max-height:calc(100% - 40px);
+  width:auto;
+  height:auto;
+  box-shadow:0 2px 8px rgba(0,0,0,.1);
+  border:1px solid #ddd;
+  background:#fff;
+  margin: auto; /* Aggiungi questo per centrare se `justify-content` non funziona */
+}
+    .pdf-controls{display:none!important}
+    .page-info{display:none!important}
+    .no-content{text-align:center;color:#95a5a6;font-size:18px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+    .status{position:fixed;bottom:20px;right:20px;padding:10px 20px;background:rgba(46,204,113,.9);color:#fff;border-radius:25px;font-size:14px;opacity:0;transition:opacity .3s ease;z-index:1000}
+    .status.show{opacity:1}
+    .status.error{background:rgba(231,76,60,.9)}
+    .hidden{display:none!important}
+    .spx-buttons{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .spx-buttons .btn{flex:1;min-width:120px;font-size:11px;padding:6px 10px;margin:2px}
+    .spx-buttons label.btn{display:flex;align-items:center;justify-content:center}
+    .track-input-group{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+    .track-input-group label{min-width:50px;font-size:11px;font-weight:bold;flex-shrink:0}
+    .track-input{flex:1;padding:5px;border:1px solid #ddd;border-radius:4px;font-size:11px;min-width:0}
+    .tracks-mixer{border:1px solid #ddd;border-radius:6px;padding:8px;background:#fff;margin-top:12px}
+    .track-control{display:flex;align-items:center;gap:6px;padding:6px;margin-bottom:6px;background:#f8f9fa;border-radius:5px;font-size:11px}
+    .track-label{min-width:65px;font-weight:bold;font-size:10px;flex-shrink:0}
+    .track-buttons{display:flex;gap:3px;flex-shrink:0}
+    .track-btn{width:24px;height:22px;border:none;border-radius:3px;font-size:9px;cursor:pointer;transition:all .2s ease}
+    .track-btn.solo{background:#f39c12;color:#fff}
+    .track-btn.solo.active{background:#e67e22}
+    .track-btn.mute{background:#e74c3c;color:#fff}
+    .track-btn.mute.active{background:#c0392b}
+    .volume-control{flex:1;display:flex;align-items:center;gap:5px;min-width:0}
+    .volume-slider{flex:1;height:4px;background:#ddd;border-radius:2px;outline:none;cursor:pointer;min-width:40px}
+    .volume-value{min-width:32px;font-size:10px;text-align:center;flex-shrink:0}
+    .timing-grid{display:grid;grid-template-columns:50px 1fr;gap:8px;margin-bottom:12px}
+    .timing-time{display:flex;align-items:center;gap:4px}
+    .timing-btn{grid-column:1 / span 2;margin-top:4px}
+    .timing-input{padding:6px;border:1px solid #ddd;border-radius:5px;font-size:12px;text-align:center;width:100%}
+    .timing-input.time{width:35px}
+    .timing-separator{font-size:14px;font-weight:bold;padding:0 2px}
+    .timing-list{max-height:120px;overflow-y:auto;border:1px solid #ddd;border-radius:6px;background:#fff;padding:8px}
+    .timing-item{display:flex;justify-content:space-between;align-items:center;padding:6px;margin-bottom:4px;background:#f8f9fa;border-radius:4px;font-size:12px}
+    .timing-item button{padding:1px 5px;font-size:10px;line-height:1}
+    .timing-item.active{background:#3498db;color:#fff}
+
+    .beat-counter{font-size:24px;font-weight:bold;text-align:center;padding:15px;background:#ecf0f1;border-radius:8px;margin:10px 0;color:#2c3e50;isolation:isolate;transform:translateZ(0)}
+    .beat-pulse{animation:pulse .2s ease-in-out}
+    @keyframes pulse{0%,100%{background-color:#ecf0f1}50%{background-color:#3498db;color:#fff}}
+    .beat-mapping-grid{display:grid;grid-template-columns:1fr 1fr 80px;gap:8px;margin-bottom:10px;align-items:center}
+    .beat-mapping-list{max-height:120px;overflow-y:auto;border:1px solid #ddd;border-radius:6px;background:#fff;padding:8px;margin-top:10px}
+    .beat-mapping-item{display:flex;justify-content:space-between;align-items:center;padding:6px;margin-bottom:4px;background:#f8f9fa;border-radius:4px;font-size:12px}
+    .beat-mapping-item.active{background:#3498db;color:#fff}
+    .beat-mapping-item button{padding:1px 5px;font-size:10px;line-height:1}
+    .timing-mode-selector{display:flex;gap:8px;margin-bottom:12px}
+    .timing-mode-btn{flex:1;padding:8px;border:2px solid #3498db;background:#fff;color:#3498db;border-radius:6px;cursor:pointer;font-size:11px;font-weight:bold;transition:all .3s ease}
+    .timing-mode-btn.active{background:#3498db;color:#fff}
+    .timing-mode-btn:hover{transform:translateY(-2px)}
+    .click-controls{margin-top:12px;padding:10px;background:rgba(255,255,255,.3);border-radius:6px}
+    .click-control-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+    .click-control-row label{font-size:11px;font-weight:bold;min-width:120px;flex-shrink:0}
+    .click-control-row input[type=range]{flex:1}
+    .click-control-row input[type=number]{width:60px;padding:4px;border:1px solid #ddd;border-radius:4px;font-size:11px}
+    .click-status{text-align:center;padding:8px;background:#fff;border-radius:6px;margin:8px 0;font-size:11px;color:#7f8c8d}
+    .click-status.detecting{background:#2ecc71;color:#fff;font-weight:bold}
+
+.time-tooltip{
+  position:absolute;
+  bottom:100%;
+  margin-bottom:6px;
+  padding:2px 6px;
+  font-size:10px;
+  background:rgba(0,0,0,.85);
+  color:#fff;
+  border-radius:3px;
+  pointer-events:none;
+  transform:translateX(-50%);
+  white-space:nowrap;
+  opacity:0;
+  transition:opacity .12s ease;
+}
+.time-tooltip.show{ opacity:1; }
+
+    .speed-control{margin:12px 0;padding:8px;background:rgba(255,255,255,.5);border-radius:6px}
+    .speed-control-label{font-size:11px;font-weight:bold;margin-bottom:6px;display:block;color:#2c3e50}
+    .speed-slider-container{display:flex;align-items:center;gap:6px}
+    .speed-slider{flex:1;height:5px;background:#ddd;border-radius:3px;outline:none;cursor:pointer;-webkit-appearance:none;appearance:none;min-width:0}
+    .speed-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;background:#3498db;cursor:pointer;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+    .speed-slider::-moz-range-thumb{width:14px;height:14px;background:#3498db;cursor:pointer;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+    .speed-value{min-width:38px;text-align:center;font-weight:bold;color:#2c3e50;background:#fff;padding:3px 5px;border-radius:4px;font-size:11px;flex-shrink:0}
+    .speed-reset-btn{padding:3px 8px;font-size:10px;background:#95a5a6;color:#fff;border:none;border-radius:3px;cursor:pointer;transition:all .2s ease;flex-shrink:0;white-space:nowrap}
+    .speed-reset-btn:hover{background:#7f8c8d}
+    
+    .tool-group{margin-top:15px;padding-top:10px;border-top:1px solid #ddd}
+    .tool-group h4{font-size:13px;margin-bottom:8px;color:#333}
+    .tool-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;align-items:center;margin-bottom:8px}
+    .tool-grid-full{grid-template-columns:1fr}
+    .tool-grid label{font-size:11px;font-weight:bold}
+    .tool-grid input[type=color],.tool-grid input[type=range],.tool-grid select{width:100%;padding:4px;border-radius:4px;border:1px solid #ccc}
+    .loop-display{font-size:11px;text-align:center;margin:4px 0;background:#fff;padding:4px;border-radius:4px}
+    .loop-range-bar{position:absolute;top:0;height:100%;background:rgba(52,152,219,.3);pointer-events:none;border-radius:3px}
+    .loop-marker{position:absolute;top:-2px;width:2px;height:10px;background:red}
+
+    /* --- NUOVI STILI PER CONTROLLI AGGIUNTIVI --- */
+    .global-volume-control{padding:10px;margin:10px 0;background:rgba(255,255,255,.5);border-radius:6px;text-align:center}
+    .global-volume-control label{font-size:12px;font-weight:bold;color:#2c3e50;display:block;margin-bottom:8px}
+    .global-volume-control input[type=range]{width:80%;max-width:200px;}
+    .global-volume-control span{font-size:11px;font-weight:bold;color:#2c3e50;margin-left:8px;min-width:35px;display:inline-block}
+    
+    .play-options{padding:10px;margin-top:10px;border-top:1px solid rgba(0,0,0,.1)}
+    .play-options .option{display:flex;align-items:center;margin-bottom:8px;}
+    .play-options .option input{margin-right:8px;}
+    .play-options .option label{font-size:12px;user-select:none;cursor:pointer;}
+    
+    .sidebar::-webkit-scrollbar{width:6px}
+    .sidebar::-webkit-scrollbar-track{background:rgba(0,0,0,.05);border-radius:3px}
+    .sidebar::-webkit-scrollbar-thumb{background:rgba(0,0,0,.2);border-radius:3px}
+    .sidebar::-webkit-scrollbar-thumb:hover{background:rgba(0,0,0,.3)}
+    
+    /* --- NUOVO STILE PER COUNTDOWN CENTRATO --- */
+    .status.status-centered {
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      bottom: auto;
+      right: auto;
+      font-size: 24px;
+      padding: 20px 40px;
+      border-radius: 10px;
+    }
+
+    
+    @media (max-width:1024px){
+      .container{flex-direction:column}
+      .sidebar{width:100%;border-radius:0;max-width:100vw}
+    }
+    
+
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="sidebar">
+      <!-- ========== HEADER ========== -->
+      <h1 class="title">🎵 Lettore Spartiti PDF</h1>
+
+      <!-- ========== MENU PRINCIPALE ========== -->
+      <div class="main-mode-tabs" style="display: flex; gap: 8px; margin-bottom: 20px; background: rgba(52, 152, 219, 0.1); padding: 8px; border-radius: 12px;">
+        <button class="mode-tab active" id="mode-performance" onclick="switchMainMode('performance')" style="flex: 1; padding: 12px; border: 2px solid #3498db; border-radius: 8px; background: #3498db; color: white; font-weight: bold; font-size: 14px; cursor: pointer; transition: all 0.3s;">
+          🎬 Performance
+        </button>
+        <button class="mode-tab" id="mode-setup" onclick="switchMainMode('setup')" style="flex: 1; padding: 12px; border: 2px solid #3498db; border-radius: 8px; background: white; color: #3498db; font-weight: bold; font-size: 14px; cursor: pointer; transition: all 0.3s;">
+          ⚙️ Setup
+        </button>
+      </div>
+
+      <!-- ========== MODALITÀ PERFORMANCE ========== -->
+      <div id="content-performance" class="main-mode-content">
+
+        <!-- Player Multi-Traccia -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">🎵</span>
+            <h2 class="card-title">Player</h2>
+            <span class="status-badge" id="playerStatus" style="background: #95a5a6;">Pronto</span>
+          </div>
+          <div class="card-body">
+
+            <!-- Controlli Principali -->
+            <div class="btn-group" style="margin-bottom: var(--space-md);">
+              <button class="btn btn-success btn-full" onclick="playAllTracks()" disabled id="playAllBtn" style="font-size: 16px; padding: 14px;">
+                ▶ Play
+              </button>
+              <button class="btn btn-danger btn-full" onclick="stopAllTracks()" disabled id="stopAllBtn" style="font-size: 16px; padding: 14px;">
+                ⏹ Stop
+              </button>
+            </div>
+
+            <!-- Barra Avanzamento -->
+            <div style="background: var(--gray-100); padding: var(--space-md); border-radius: var(--radius-lg); margin-bottom: var(--space-md);">
+              <div class="progress-bar" id="multiProgressBar" onclick="seekMultiTrack(event)" style="height: 30px; cursor: pointer; border-radius: 8px;">
+                <div class="progress-fill" id="multiProgressFill" style="height: 100%; background: linear-gradient(90deg, #3498db, #2ecc71); border-radius: 8px;"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 14px; font-weight: bold;">
+                <span id="multiCurrentTime">0:00</span>
+                <span id="multiTotalTime">0:00</span>
+              </div>
+            </div>
+
+            <!-- Volume Globale -->
+            <div class="global-volume-control" style="background: rgba(52, 152, 219, 0.1); padding: var(--space-md); border-radius: var(--radius-md); margin-bottom: var(--space-md);">
+              <label class="form-label" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-sm);">
+                <span>🔊 Volume Globale</span>
+                <span id="globalVolumeValue" style="font-size: 16px; font-weight: bold; color: var(--primary);">100%</span>
+              </label>
+              <input type="range" min="0" max="1" step="0.01" value="1" class="volume-slider" oninput="setGlobalVolume(this.value)" style="width: 100%;">
+            </div>
+
+            <!-- Mixer Tracce -->
+            <div class="tracks-mixer hidden" id="tracksMixer" style="background: var(--gray-50); padding: var(--space-md); border-radius: var(--radius-lg); border: 1px solid var(--gray-200);"></div>
+
+            <!-- Velocità -->
+            <div class="speed-control" style="margin-top: var(--space-md);">
+              <label class="form-label" style="display: flex; align-items: center; justify-content: space-between;">
+                <span>⚡ Velocità</span>
+                <span id="speedValue" style="font-weight: bold;">1.0x</span>
+              </label>
+              <input type="range" min="0.25" max="2" step="0.05" value="1" oninput="changePlaybackSpeed(this.value)" style="width: 100%;">
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Beat Counter Live -->
+        <div class="card" style="margin-top: var(--space-md);">
+          <div class="card-header">
+            <span class="card-icon">🎯</span>
+            <h2 class="card-title" style="font-size: 14px;">Contatore Beat Live</h2>
+          </div>
+          <div class="card-body" style="padding: var(--space-md);">
+            <div class="beat-counter" id="beatCounter" style="background: rgba(52, 152, 219, 0.1); padding: var(--space-lg); border-radius: var(--radius-lg); border: 2px solid #3498db;">
+              <div style="text-align: center; margin-bottom: 8px; font-size: 11px; color: #7f8c8d; font-weight: 500;">
+                Durante Riproduzione
+              </div>
+              <div style="display: flex; justify-content: space-around; margin-bottom: var(--space-sm);">
+                <div style="text-align: center;">
+                  <div style="font-size: 10px; color: var(--gray-500); margin-bottom: 2px;">Misura</div>
+                  <div style="font-size: 32px; font-weight: bold; color: var(--primary);" id="barCountDisplay">0</div>
+                </div>
+                <div style="text-align: center;">
+                  <div style="font-size: 10px; color: var(--gray-500); margin-bottom: 2px;">Battuta</div>
+                  <div style="font-size: 32px; font-weight: bold; color: #95a5a6;" id="beatInBarDisplay">0</div>
+                </div>
+              </div>
+              <div style="font-size: 11px; color: var(--gray-400); text-align: center;">
+                Totale: <span id="beatCountDisplay" style="font-weight: bold; color: var(--primary);">0</span> battute
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Info Rapide -->
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-sm); margin-top: var(--space-md);">
+          <div style="background: rgba(52, 152, 219, 0.1); padding: var(--space-md); border-radius: var(--radius-md); text-align: center;">
+            <div style="font-size: 11px; color: var(--gray-500); margin-bottom: 6px;">📄 Pagina</div>
+            <div style="font-size: 28px; font-weight: bold; color: var(--primary);" id="currentPageDisplay">-</div>
+          </div>
+          <div style="background: rgba(46, 204, 113, 0.1); padding: var(--space-md); border-radius: var(--radius-md); text-align: center;">
+            <div style="font-size: 11px; color: var(--gray-500); margin-bottom: 6px;">⚡ Modalità</div>
+            <div style="font-size: 16px; font-weight: bold; color: #27ae60;" id="pageModeDisplay">Manuale</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ========== MODALITÀ SETUP ========== -->
+      <div id="content-setup" class="main-mode-content hidden">
+
+      <!-- ========== PROGETTO CARD ========== -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">📁</span>
+          <h2 class="card-title">Progetto</h2>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label">Nome Progetto</label>
+            <input type="text" id="projectName" placeholder="Inserisci nome progetto...">
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="exportSPX()">💾 Esporta</button>
+            <label for="spxImportInput" class="btn btn-success" style="cursor:pointer;">📂 Importa</label>
+            <input type="file" id="spxImportInput" class="hidden" accept=".spx,application/json" onchange="handleImportSPX(this.files[0])" />
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== CARICAMENTO FILE CARD ========== -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">📥</span>
+          <h2 class="card-title">Caricamento File</h2>
+        </div>
+        <div class="card-body">
+          <!-- Spartito PDF -->
+          <div class="form-group">
+            <label class="form-label">📄 Spartito PDF</label>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <input type="file" id="pdfInput" accept=".pdf" style="flex: 1;" />
+              <span class="status-badge danger" id="pdfStatus">Nessuno</span>
+            </div>
+          </div>
+
+          <!-- Audio MP3/WAV -->
+          <div class="form-group">
+            <label class="form-label">🎵 Audio MP3/WAV</label>
+            <input type="file" id="unifiedInput" accept=".mp3,.wav" />
+          </div>
+
+          <!-- Barra di separazione -->
+          <div style="border-top: 1px solid var(--gray-200); margin: var(--space-md) 0; padding-top: var(--space-md);">
+            <label class="form-label" style="margin-bottom: var(--space-sm); font-size: 13px; color: var(--gray-700);">Tipo di Elaborazione</label>
+
+            <!-- Pulsanti in colonna -->
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <button class="btn btn-primary btn-full" onclick="handleCompleteProcessing()" style="padding: 10px; font-size: 13px;">
+                🚀 Elaborazione Completa
+              </button>
+              <button class="btn btn-success btn-full" onclick="handleOnlyStems()" style="padding: 10px; font-size: 13px;">
+                🔀 Solo Stems
+              </button>
+              <button class="btn btn-info btn-full" onclick="handleOnlyBeat()" style="padding: 10px; font-size: 13px; background: #16a085; border-color: #16a085;">
+                🎯 Solo Beat
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div id="stemProgress" class="hidden" style="margin-top: var(--space-md); padding: var(--space-md); background: #fff3cd; border-radius: var(--radius-md); border-left: 4px solid #ffc107;">
+            <p style="margin: 0 0 8px 0; font-weight: bold; color: #856404; font-size: 14px;">⏳ Elaborazione in corso...</p>
+            <p id="stemProgressText" style="margin: 0; font-size: 12px; color: #856404; line-height: 1.6;">
+              Questo processo richiede 60-120 secondi.<br>
+              <strong>Non chiudere la pagina!</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+      <!-- ========== TRACCE OPZIONALI ========== -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">🎧</span>
+          <h2 class="card-title">Tracce Opzionali</h2>
+        </div>
+        <div class="card-body">
+          <div style="background: rgba(52, 152, 219, 0.08); padding: 12px; border-radius: 8px; margin-bottom: var(--space-sm);">
+            <p style="margin: 0; font-size: 12px; color: #7f8c8d; line-height: 1.5;">
+              💡 Gli stems vengono caricati automaticamente. Qui puoi aggiungere solo tracce extra:
+            </p>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-sm);">
+            <div class="form-group">
+              <label class="form-label text-sm">🎧 Originale</label>
+              <input type="file" style="font-size:10px;padding:4px;" accept=".mp3,.wav,.ogg" onchange="loadTrack('original', this.files[0])" />
+            </div>
+            <div class="form-group">
+              <label class="form-label text-sm">⏱ Metronomo</label>
+              <input type="file" style="font-size:10px;padding:4px;" accept=".mp3,.wav,.ogg" onchange="loadTrack('metronome', this.files[0])" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== CAMBIO PAGINA CARD (con TAB System) ========== -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">📄</span>
+          <h2 class="card-title">Cambio Pagina</h2>
+        </div>
+        <div class="card-body">
+          <!-- TAB Navigation -->
+          <div class="tabs">
+            <button class="tab active" id="tab-manual" onclick="switchPageMode('manual')">
+              ✋ Manuale
+            </button>
+            <button class="tab" id="tab-time" onclick="switchPageMode('time')">
+              ⏱ Tempo
+            </button>
+            <button class="tab" id="tab-beat" onclick="switchPageMode('beat')">
+              🎵 Beat
+            </button>
+          </div>
+
+          <!-- TAB Content: Manuale -->
+          <div class="tab-content active" id="content-manual">
+            <div style="text-align:center;padding:var(--space-xl);color:var(--gray-500);">
+              <p style="font-size:14px;margin-bottom:var(--space-sm);">✋ <strong>Modalità Manuale</strong></p>
+              <p style="font-size:12px;line-height:1.6;">
+                Cambia pagina manualmente usando i pulsanti avanti/indietro o le frecce della tastiera.<br>
+                Nessun cambio automatico attivo.
+              </p>
+            </div>
+          </div>
+
+          <!-- TAB Content: Tempo -->
+          <div class="tab-content" id="content-time">
+            <div style="background:rgba(52,152,219,0.05);padding:var(--space-sm);border-radius:var(--radius-md);margin-bottom:var(--space-md);font-size:11px;color:var(--gray-600);">
+              ℹ️ Imposta a quale tempo (mm:ss) dell'audio deve cambiare pagina
+            </div>
+
+            <!-- Form Aggiungi Timing -->
+            <div style="display:grid;grid-template-columns:60px 1fr auto;gap:var(--space-sm);margin-bottom:var(--space-md);">
+              <input type="number" id="pageNumber" placeholder="Pag" min="1" style="text-align:center;">
+              <div style="display:flex;gap:4px;align-items:center;">
+                <input type="number" id="timingMinutes" placeholder="mm" min="0" max="99" style="width:50px;text-align:center;">
+                <span style="font-weight:bold;">:</span>
+                <input type="number" id="timingSeconds" placeholder="ss" min="0" max="59" style="width:50px;text-align:center;">
+              </div>
+              <button class="btn btn-primary" onclick="addTiming()">+ Aggiungi</button>
+            </div>
+
+            <!-- Lista Timing -->
+            <div class="timing-list" id="timingList" style="max-height:200px;overflow-y:auto;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:var(--space-sm);">
+              <div style="text-align:center;color:var(--gray-400);font-style:italic;font-size:12px;">Nessun timing impostato</div>
+            </div>
+
+            <button class="btn btn-danger btn-full" style="margin-top:var(--space-sm);" onclick="clearTimings()">🗑 Cancella Tutti</button>
+          </div>
+
+          <!-- TAB Content: Beat -->
+          <div class="tab-content" id="content-beat">
+
+            <!-- Risultati Beat Detection Automatico -->
+            <div style="background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(46, 204, 113, 0.1)); padding:var(--space-md); border-radius:var(--radius-lg); border: 2px solid var(--primary-light); margin-bottom: var(--space-md);">
+              <h4 style="font-size:14px; margin-bottom:var(--space-sm); color:var(--primary); display: flex; align-items: center; gap: 8px;">
+                <span>🎯</span>
+                <span>Rilevamento Beat Automatico</span>
+              </h4>
+
+              <p style="margin: 0 0 var(--space-sm) 0; font-size: 12px; color: #7f8c8d; line-height: 1.5;">
+                💡 Il beat detection viene eseguito automaticamente quando carichi una canzone dalla sezione <strong>"🎵 Carica Canzone"</strong> in alto.
+              </p>
+
+              <div id="autoDetectResults" class="hidden" style="margin-top:var(--space-sm); padding: var(--space-sm); background: rgba(255,255,255,0.8); border-radius: var(--radius-md);">
+                <p style="margin:4px 0; font-size: 13px;"><span style="color: #7f8c8d;">BPM:</span> <strong id="detectedBPM" style="color: var(--primary); font-size: 16px;">---</strong></p>
+                <p style="margin:4px 0; font-size: 13px;"><span style="color: #7f8c8d;">Battute:</span> <strong id="detectedBeats" style="color: var(--primary); font-size: 16px;">---</strong></p>
+                <p style="margin:4px 0; font-size: 13px;"><span style="color: #7f8c8d;">Confidenza:</span> <strong id="detectedConfidence" style="color: var(--primary); font-size: 16px;">---</strong>%</p>
+
+                <button class="btn btn-success btn-full" style="margin-top:var(--space-sm); font-weight: bold;" onclick="applyAutoDetection()">
+                  ✅ Applica Mappa Beat Automatica
+                </button>
+              </div>
+            </div>
+
+            <!-- Configurazione Beat -->
+            <div style="background: rgba(149, 165, 166, 0.08); padding: var(--space-md); border-radius: var(--radius-lg); border: 1px solid #95a5a6; margin-bottom: var(--space-md);">
+              <h4 style="font-size: 14px; margin-bottom: var(--space-md); color: #34495e; font-weight: bold;">
+                🎼 Configurazione Beat
+              </h4>
+
+              <div class="form-group" style="margin-bottom: var(--space-sm);">
+                <label class="form-label" style="font-size: 13px;">Battute per Misura (es: 4/4 → 4)</label>
+                <input type="number" id="beatsPerBar" min="1" max="16" value="4" oninput="updateBeatsPerBar(this.value)" style="text-align: center; font-size: 16px; font-weight: bold;">
+              </div>
+
+              <div style="background: rgba(52, 152, 219, 0.08); padding: var(--space-sm); border-radius: var(--radius-md); font-size: 11px; color: #7f8c8d; margin-top: var(--space-sm);">
+                💡 Il contatore beat live è visibile nella modalità <strong>🎬 Performance</strong>
+              </div>
+            </div>
+
+            <!-- Mapping Pagine/Misure -->
+            <div style="background: rgba(241, 196, 15, 0.08); padding: var(--space-md); border-radius: var(--radius-lg); border: 1px solid #f1c40f; margin-bottom: var(--space-md);">
+              <h4 style="font-size: 14px; margin-bottom: var(--space-md); color: #34495e; font-weight: bold;">
+                🔗 Mapping Pagine → Misure
+              </h4>
+              <p style="margin: 0 0 var(--space-sm) 0; font-size: 11px; color: #7f8c8d; line-height: 1.5;">
+                Associa ogni pagina del PDF a una misura specifica per il cambio automatico durante la riproduzione.
+              </p>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:var(--space-sm);margin-bottom:var(--space-md);">
+                <input type="number" id="beatMappingPage" placeholder="Pagina" min="1">
+                <input type="number" id="beatMappingBeat" placeholder="Misura" min="0">
+                <button class="btn btn-primary" onclick="addBeatMapping()">+ Add</button>
+              </div>
+
+              <div class="beat-mapping-list" id="beatMappingList" style="max-height:150px;overflow-y:auto;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:var(--space-sm);margin-bottom:var(--space-sm); background: rgba(255,255,255,0.6);">
+                <div style="text-align:center;color:var(--gray-400);font-style:italic;font-size:12px;">Nessun mapping impostato</div>
+              </div>
+
+              <button class="btn btn-danger btn-full" onclick="clearBeatMappings()">
+                🗑 Cancella Tutti i Mapping
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== OPZIONI RIPRODUZIONE CARD ========== -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">⚙️</span>
+          <h2 class="card-title">Opzioni Riproduzione</h2>
+        </div>
+        <div class="card-body">
+          <!-- Loop Audio -->
+            <div>
+              <label class="form-label" style="margin-bottom:var(--space-sm);">🔁 Loop Audio</label>
+              <div style="text-align:center;padding:var(--space-sm);background:var(--gray-100);border-radius:var(--radius-md);margin-bottom:var(--space-sm);font-size:12px;">
+                <span style="color:var(--gray-600);">Start:</span> <strong id="loopStartDisplay">-:--</strong>
+                <span style="margin:0 var(--space-sm);">|</span>
+                <span style="color:var(--gray-600);">End:</span> <strong id="loopEndDisplay">-:--</strong>
+              </div>
+
+              <div class="btn-group">
+                <button class="btn btn-success btn-full" onclick="setLoopStart()">▶ Set Start</button>
+                <button class="btn btn-danger btn-full" onclick="setLoopEnd()">⏹ Set End</button>
+              </div>
+
+              <button id="loopToggleBtn" class="btn btn-primary btn-full" style="margin-top:var(--space-sm);" onclick="toggleLoop()">Attiva Loop</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+
+    </div>  <!-- Fine sidebar -->
+
+    <div class="main-content">
+      <div class="pdf-viewer" id="pdfViewer">
+        <div class="no-content" id="noContent"><h3>Carica un PDF per iniziare</h3><p>Seleziona un file PDF dalla barra laterale</p></div>
+        <div class="pdf-controls" id="pdfControls">
+          <button class="btn btn-primary" onclick="previousPage()">← Prec</button>
+          <button class="btn btn-primary" onclick="nextPage()">Succ →</button>
+          <button class="btn btn-primary" id="fullscreenBtn" onclick="toggleFullScreen()">⤢ Fullscreen</button>
+        </div>
+        <canvas id="pdfCanvas" class="pdf-canvas hidden"></canvas>
+        <canvas id="annotationCanvas"></canvas> <div class="page-info hidden" id="pageInfo">Pagina 1 di 1</div>
+      </div>
+    </div>
+    
+    <div class="status" id="status"></div>
+  </div>
+</div> <!-- Fine content-setup -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <script>
+    console.log('🚀 SCRIPT CARICATO - Inizio definizione funzioni');
+
+    // ========== FUNZIONI GLOBALI (devono essere definite per prime per onclick) ==========
+
+    /**
+     * Switch tra modalità Performance e Setup
+     * Definita subito per essere accessibile da onclick nell'HTML
+     */
+    function switchMainMode(mode) {
+      console.log('🔀 Cambio modalità a:', mode);
+
+      // Nascondi tutti i contenuti
+      document.querySelectorAll('.main-mode-content').forEach(content => {
+        content.classList.add('hidden');
+      });
+
+      // Rimuovi active da tutti i tab
+      document.querySelectorAll('.mode-tab').forEach(tab => {
+        tab.style.background = 'white';
+        tab.style.color = '#3498db';
+      });
+
+      // Mostra il contenuto selezionato
+      const contentElement = document.getElementById('content-' + mode);
+      if (contentElement) {
+        contentElement.classList.remove('hidden');
+        console.log('✅ Contenuto mostrato:', 'content-' + mode);
+      } else {
+        console.error('❌ Elemento non trovato:', 'content-' + mode);
+      }
+
+      // Attiva il tab selezionato
+      const activeTab = document.getElementById('mode-' + mode);
+      if (activeTab) {
+        activeTab.style.background = '#3498db';
+        activeTab.style.color = 'white';
+        console.log('✅ Tab attivato:', 'mode-' + mode);
+      } else {
+        console.error('❌ Tab non trovato:', 'mode-' + mode);
+      }
+
+      // Aggiorna display info per Performance
+      if (mode === 'performance') {
+        if (typeof updatePerformanceDisplay === 'function') {
+          updatePerformanceDisplay();
+        }
+      }
+
+      // Mostra status se la funzione esiste
+      if (typeof showStatus === 'function') {
+        showStatus('Modalità: ' + mode.charAt(0).toUpperCase() + mode.slice(1), false);
+      }
+    }
+
+    console.log('✅ switchMainMode definita:', typeof switchMainMode);
+
+    // Configurazione PDF.js
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    // Variabili globali
+    let multiTracks={},timings=[],isMultiTrackPlaying=false,pdfDoc=null,currentPage=1,totalPages=0,canvas=null,ctx=null,multiProgressRAF=null;
+    let lastPDFFile=null;
+    let multiPlaybackRate=1;
+    let globalVolume=1;
+
+    let audioContext=null;
+    let analyser=null;
+    let clickSourceNode=null;
+    let clickGainNode=null;
+    let clickDetectionActive=false;
+    let beatCount=0;
+    let lastBeatTime=0;
+    let beatMappings=[];
+    let timingMode='manual';
+    let beatDetectionRAF=null;
+    let clickSensitivity=30;
+    let minTimeBetweenBeats=200;
+    let isTestingBeats=false;
+    let beatsPerBar=4;
+    let lastBarForMappingUpdate=-1;
+    let isRenderingPage=false;
+
+    // --- NUOVO BLOCCO COMPLETO DI VARIABILI GLOBALI ---
+    let isRecordingMap = false;      // Eccola! Necessaria per la registrazione
+    let globalCurrentBar = 0;      // Necessaria per la registrazione
+
+    let essentia;
+    let essentiaAudioContext;
+    let virtualBeatTicks = []; // Array di timestamp (sec)
+    let isAutoBeatMode = false;  // Flag per usare il nuovo sistema
+    let autoDetectResultsCache = null; // Per salvare i risultati
+    // --- FINE BLOCCO VARIABILI ---
+
+    // ========== SISTEMA SINCRONIZZAZIONE BEAT CON SEEK/LOOP ==========
+    let beatHistory=[];          // Array con tutti i beat rilevati: [{time: 1.2, beat: 1, bar: 0}, ...]
+    let lastAudioTime=0;         // Ultimo currentTime registrato per rilevare seek/loop
+    let seekThreshold=0.5;       // Soglia in secondi per rilevare un seek (se salta più di 0.5s)
+    let savedMetronomeVolume=0;  // Preserva il volume del metronomo tra reset
+    const SPX_VERSION='1.0.0';
+    const COUNTDOWN_CLICK_SOUND = 'data:audio/wav;base64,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'; // Suono click per countdown
+
+    let loop = { start: null, end: null, enabled: false };
+
+    function showStatus(msg, err = false, centered = false) {
+      const s = document.getElementById('status');
+      if (!s) return;
+      s.textContent = msg;
+      let baseClass = 'status show';
+      if (err) baseClass += ' error';
+      if (centered) baseClass += ' status-centered';
+      s.className = baseClass;
+      setTimeout(() => { s.className = 'status'; }, 3000);
+    }
+
+    function toggleSection(id){const c=document.getElementById(id+'Content');const i=document.getElementById(id+'Icon');if(!c||!i)return;if(c.classList.contains('hidden')){c.classList.remove('hidden');i.textContent='▼';if(id==='multiPlayer'){setTimeout(()=>{if(!document.getElementById('multiProgressBar'))createMultiTrackProgressBar();},50)}}else{c.classList.add('hidden');i.textContent='▶'}}
+
+    // ========== NUOVE FUNZIONI UI/UX ==========
+
+    /**
+     * Sistema TAB per Cambio Pagina
+     * Gestisce il cambio tra modalit\u00e0 Manuale/Tempo/Beat
+     */
+    function switchPageMode(mode) {
+      // Update TAB active state
+      document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+      const activeTab = document.getElementById('tab-' + mode);
+      if (activeTab) activeTab.classList.add('active');
+
+      // Update TAB content visibility
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      const activeContent = document.getElementById('content-' + mode);
+      if (activeContent) activeContent.classList.add('active');
+
+      updatePerformanceDisplay(); // Aggiorna display Performance
+
+      // Update timing mode (backend logic)
+      if (mode === 'beat') {
+        setTimingMode('click');
+      } else if (mode === 'time') {
+        setTimingMode('manual'); // time-based usa la logica "manual" ma con timings
+      } else {
+        setTimingMode('manual');
+      }
+    }
+
+
+    /**
+     * Aggiorna le informazioni nella vista Performance
+     */
+    function updatePerformanceDisplay() {
+      // Aggiorna pagina corrente
+      const pageDisplay = document.getElementById('currentPageDisplay');
+      if (pageDisplay) {
+        pageDisplay.textContent = currentPage || '-';
+      }
+
+      // Aggiorna modalità pagina
+      const modeDisplay = document.getElementById('pageModeDisplay');
+      if (modeDisplay) {
+        if (timingMode === 'manual') {
+          modeDisplay.textContent = 'Manuale';
+        } else if (timingMode === 'time') {
+          modeDisplay.textContent = 'Tempo';
+        } else if (timingMode === 'click') {
+          modeDisplay.textContent = 'Beat';
+        }
+      }
+
+      // Aggiorna controlli tracce (abilita pulsanti se ci sono tracce)
+      if (typeof updateMultiTrackButtons === 'function') {
+        updateMultiTrackButtons();
+      }
+
+      // Rigenera mixer tracce (mostra tracce caricate)
+      if (typeof generateTrackControls === 'function') {
+        generateTrackControls();
+      }
+    }
+
+    /**
+     * Gestione Collapsible moderni
+     * Gestisce l'apertura/chiusura delle sezioni collassabili
+     */
+    function toggleCollapsible(id) {
+      const content = document.getElementById(id + 'Content');
+      const icon = document.getElementById(id + 'Icon');
+
+      if (!content || !icon) return;
+
+      if (content.classList.contains('open')) {
+        content.classList.remove('open');
+        icon.classList.remove('open');
+      } else {
+        content.classList.add('open');
+        icon.classList.add('open');
+      }
+    }
+
+    /**
+     * Update Status Badges
+     * Aggiorna i badge di stato nelle card
+     */
+    function updateStatusBadge(badgeId, status, text) {
+      const badge = document.getElementById(badgeId);
+      if (!badge) return;
+
+      // Remove all status classes
+      badge.classList.remove('success', 'warning', 'danger');
+
+      // Add new status
+      badge.classList.add(status);
+      badge.textContent = text;
+    }
+
+    function updateMultiSpeed(value){
+      multiPlaybackRate = parseFloat(value);
+      Object.keys(multiTracks).forEach(name => {
+        const audio = multiTracks[name]?.audio;
+        if(audio){
+          audio.playbackRate = multiPlaybackRate;
+        }
+      });
+      document.getElementById('multiSpeedValue').textContent = multiPlaybackRate.toFixed(1) + 'x';
+      showStatus('Velocità multi-track: ' + multiPlaybackRate.toFixed(1) + 'x');
+    }
+
+    function resetMultiSpeed(){
+      multiPlaybackRate = 1;
+      document.getElementById('multiSpeedSlider').value = 1;
+      document.getElementById('multiSpeedValue').textContent = '1.0x';
+      Object.keys(multiTracks).forEach(name => {
+        const audio = multiTracks[name]?.audio;
+        if(audio){
+          audio.playbackRate = 1;
+        }
+      });
+      showStatus('Velocità multi-track resettata');
+    }
+
+    function formatTime(seconds){const s=Math.max(0,Math.floor(seconds||0));const m=Math.floor(s/60),sec=s%60;return m+':'+sec.toString().padStart(2,'0')}
+
+    function computeHoverTime(e, bar, duration){
+      const rect = bar.getBoundingClientRect();
+      const x = Math.min(Math.max(e.clientX - rect.left, 0), rect.width);
+      const pct = rect.width ? (x / rect.width) : 0;
+      const t = (duration || 0) * pct;
+      return { time: t, x };
+    }
+
+    function attachProgressPreview(bar, getDurationFn){
+      if(!bar) return;
+      let tooltip = bar.querySelector('.time-tooltip');
+      if(!tooltip){
+        tooltip = document.createElement('div');
+        tooltip.className = 'time-tooltip';
+        tooltip.textContent = '0:00';
+        bar.appendChild(tooltip);
+      }
+
+      const showOrMove = (e)=>{
+        const dur = getDurationFn();
+        if(!dur || !isFinite(dur) || dur <= 0){ tooltip.classList.remove('show'); return; }
+        const { time, x } = computeHoverTime(e, bar, dur);
+        tooltip.textContent = formatTime(time);
+        tooltip.style.left = x + 'px';
+        tooltip.classList.add('show');
+      };
+      const hide = ()=> tooltip.classList.remove('show');
+
+      bar.addEventListener('mousemove', showOrMove);
+      bar.addEventListener('mouseenter', showOrMove);
+      bar.addEventListener('mouseleave', hide);
+    }
+
+    function getMasterTrackAudio(){for(const k of Object.keys(multiTracks)){const a=multiTracks[k]?.audio;if(a&&!isNaN(a.duration)&&a.duration>0)return a}return null}
+
+    function seekMultiTrack(e){const master=getMasterTrackAudio();if(!master||!master.duration)return;const bar=document.getElementById('multiProgressBar');const r=bar.getBoundingClientRect();const x=e.clientX-r.left;const p=Math.min(1,Math.max(0,x/r.width));const t=p*master.duration;Object.keys(multiTracks).forEach(n=>{const a=multiTracks[n]?.audio;if(a)a.currentTime=t});updateTimingFromPlayback();showStatus('Multi-track spostato a '+formatTime(t))}
+
+    function createMultiTrackProgressBar(){const cont=document.getElementById('multiPlayerContent');if(!cont){console.warn('multiPlayerContent not found');return;}const globalVol=cont.querySelector('.global-volume-control');if(globalVol&&!document.getElementById('multiProgressBar')){const bar=document.createElement('div');bar.className='progress-bar';bar.id='multiProgressBar';bar.onclick=(e)=>seekMultiTrack(e);const fill=document.createElement('div');fill.className='progress-fill';fill.id='multiProgressFill';bar.appendChild(fill);const time=document.createElement('div');time.className='time-display';const cur=document.createElement('span');cur.id='multiCurrentTime';cur.textContent='00:00';const tot=document.createElement('span');tot.id='multiTotalTime';tot.textContent='00:00';time.appendChild(cur);time.appendChild(tot);globalVol.insertAdjacentElement('afterend',bar);bar.insertAdjacentElement('afterend',time);
+    
+    const loopBar = document.createElement('div');
+    loopBar.className = 'loop-range-bar hidden';
+    loopBar.id = 'multiLoopBar';
+    bar.appendChild(loopBar);
+    const markerStart = document.createElement('div');
+    markerStart.className = 'loop-marker hidden';
+    markerStart.id = 'multiLoopMarkerStart';
+    bar.appendChild(markerStart);
+    const markerEnd = document.createElement('div');
+    markerEnd.className = 'loop-marker hidden';
+    markerEnd.id = 'multiLoopMarkerEnd';
+    bar.appendChild(markerEnd);
+    
+    setTimeout(() => {
+      if(!bar.dataset.tooltipReady){
+        attachProgressPreview(bar, () => {
+          const m = getMasterTrackAudio();
+          return (m && m.duration) ? m.duration : 0;
+        });
+        bar.dataset.tooltipReady = '1';
+      }
+    }, 0);
+    }}
+
+  function startMultiProgressLoop(){cancelMultiProgressLoop();const master=getMasterTrackAudio();if(!master)return;const tick=()=>{if(!isMultiTrackPlaying)return;
+    
+    if(loop.enabled && loop.start != null && loop.end != null && master.currentTime >= loop.end){
+        Object.values(multiTracks).forEach(t => t.audio.currentTime = loop.start);
+    }
+
+    // ========== NUOVA LOGICA BEAT DA ESSENTIA.JS ==========
+    if (isMultiTrackPlaying && timingMode === 'click' && isAutoBeatMode && virtualBeatTicks.length > 0) {
+        const currentTime = master.currentTime;
+
+        // Trova l'indice dell'ultimo beat passato
+        // (Questo è molto più efficiente e preciso dell'analisi live)
+        let currentBeatIndex = -1;
+        for (let i = 0; i < virtualBeatTicks.length; i++) {
+            if (virtualBeatTicks[i] <= currentTime + 0.05) { // Aggiungi 50ms di tolleranza
+                currentBeatIndex = i;
+            } else {
+                break; // I beat sono ordinati, possiamo fermarci
+            }
+        }
+        
+        const newBeatCount = currentBeatIndex + 1; // Converti da indice 0 a conteggio 1
+        
+        // Se il beat è aumentato, aggiorna tutto
+        if (newBeatCount > 0 && newBeatCount > beatCount) {
+            beatCount = newBeatCount;
+            updateBeatCounter(); // Aggiorna la UI (contatore, barra)
+            
+            // Se non stiamo registrando, controlla se dobbiamo girare pagina
+            if (!isRecordingMap) {
+                checkBeatPageChange(beatCount);
+            }
+        }
+    }
+    const fill=document.getElementById('multiProgressFill');const cur=document.getElementById('multiCurrentTime');const tot=document.getElementById('multiTotalTime');if(master.duration){const pct=(master.currentTime/master.duration)*100;if(fill)fill.style.width=pct+'%';if(cur)cur.textContent=formatTime(master.currentTime);if(tot)tot.textContent=formatTime(master.duration)}updateTimingFromPlayback();multiProgressRAF=requestAnimationFrame(tick)};if(isMultiTrackPlaying)multiProgressRAF=requestAnimationFrame(tick)}
+    function cancelMultiProgressLoop(){if(multiProgressRAF){cancelAnimationFrame(multiProgressRAF);multiProgressRAF=null}}
+
+    function loadTrack(name,file){
+        if(!file) {
+            console.error('❌ loadTrack: file vuoto per', name);
+            return;
+        }
+
+        console.log('📥 loadTrack chiamato:', name, file);
+
+        const a=new Audio();
+        a.src=URL.createObjectURL(file);
+        a.preload='auto';
+        a.playbackRate=multiPlaybackRate;
+        const old=multiTracks[name]?.audio;
+        if(old?.src)URL.revokeObjectURL(old.src);
+        multiTracks[name]={audio:a,file,volume:1,muted:false,solo:false};
+
+        a.addEventListener('loadedmetadata',()=>{
+            console.log('✅ Metadata caricati per', name, 'durata:', a.duration);
+            applyAllVolumes();
+            generateTrackControls();
+            updateMultiTrackButtons();
+            const m=getMasterTrackAudio();
+            const tot=document.getElementById('multiTotalTime');
+            if(m&&tot)tot.textContent=formatTime(m.duration);
+            if(name==='metronome'){
+                clickSourceNode=null;
+                analyser=null;
+                clickGainNode=null;
+                if(timingMode==='click'){
+                    updateClickStatus('✓ Traccia Metronomo caricata. Pronta per l\'uso.',false)
+                }
+            }
+        });
+
+        a.addEventListener('ended',()=>{
+            const allEnded=Object.values(multiTracks).every(t=>t.audio.ended);
+            if(allEnded){
+                isMultiTrackPlaying=false;
+                document.getElementById('playAllBtn').textContent='Play All';
+                cancelMultiProgressLoop()
+            }
+        });
+
+        a.addEventListener('error',e=>{
+            console.error('❌ Errore caricamento audio', name, e);
+            showStatus('Errore caricamento traccia '+name,true);
+            try{URL.revokeObjectURL(a.src)}catch{};
+            delete multiTracks[name];
+            generateTrackControls();
+            updateMultiTrackButtons()
+        });
+
+        showStatus('Traccia '+name+' caricata')
+    }
+    
+    function updateMultiTrackButtons(){const has=Object.keys(multiTracks).some(k=>!!multiTracks[k]?.audio?.src);document.getElementById('playAllBtn').disabled=!has;document.getElementById('stopAllBtn').disabled=!has}
+    
+    function generateTrackControls(){const mx=document.getElementById('tracksMixer');if(!mx)return;const labels={original:'Original',vocal:'Voce',drum:'Drums',bass:'Bass',others:'Others',metronome:'Metronomo'};const loaded=Object.keys(multiTracks).filter(k=>multiTracks[k]?.audio);if(!loaded.length){mx.classList.add('hidden');mx.innerHTML='';return}mx.classList.remove('hidden');mx.innerHTML=loaded.map(name=>{const t=multiTracks[name];return `<div class="track-control" data-track="${name}"><div class="track-label">${labels[name]||name}</div><div class="track-buttons"><button class="track-btn solo ${t.solo?'active':''}" onclick="toggleSolo('${name}')">S</button><button class="track-btn mute ${t.muted?'active':''}" onclick="toggleMute('${name}')">M</button></div><div class="volume-control"><input type="range" min="0" max="1" step="0.01" value="${t.volume}" class="volume-slider" oninput="setTrackVolume('${name}', this.value)" /><div class="volume-value">${Math.round(t.volume*100)}%</div></div></div>`}).join('')}
+    
+    // --- FUNZIONI VOLUME ---
+    function applyAllVolumes() {
+        const anySolo = Object.values(multiTracks).some(t => t.solo);
+        Object.keys(multiTracks).forEach(name => {
+            const track = multiTracks[name];
+            if (track.audio) {
+                if (track.muted) {
+                    track.audio.volume = 0;
+                } else if (anySolo && !track.solo) {
+                    track.audio.volume = 0;
+                } else {
+                    track.audio.volume = track.volume * globalVolume;
+                }
+            }
+        });
+    }
+
+    function setGlobalVolume(value) {
+        globalVolume = parseFloat(value);
+        document.getElementById('globalVolumeValue').textContent = Math.round(globalVolume * 100) + '%';
+        applyAllVolumes();
+    }
+    
+    function setTrackVolume(name,v){
+        if(!multiTracks[name]) return;
+        const vol = parseFloat(v);
+        multiTracks[name].volume = vol;
+        const el = document.querySelector(`.track-control[data-track="${name}"] .volume-value`);
+        if (el) el.textContent = Math.round(vol * 100) + '%';
+        applyAllVolumes();
+    }
+    
+    function toggleSolo(name){
+        if(!multiTracks[name]) return;
+        const wasActive = multiTracks[name].solo;
+        // Turn off all solos first
+        Object.values(multiTracks).forEach(t => t.solo = false);
+        // If it wasn't active, activate it
+        if (!wasActive) {
+            multiTracks[name].solo = true;
+        }
+        generateTrackControls();
+        applyAllVolumes();
+        showStatus('Solo ' + name + ': ' + (multiTracks[name].solo ? 'ON' : 'OFF'));
+    }
+    
+    function toggleMute(name){
+        if(!multiTracks[name]) return;
+        multiTracks[name].muted = !multiTracks[name].muted;
+        generateTrackControls();
+        applyAllVolumes();
+        showStatus('Mute ' + name + ': ' + (multiTracks[name].muted ? 'ON' : 'OFF'));
+    }
+    
+    // --- FUNZIONI PLAY CON OPZIONI ---
+    
+    function executePlay(isPauseToggle) {
+        const loaded = Object.keys(multiTracks).filter(k => multiTracks[k]?.audio);
+        console.log('🎵 executePlay chiamato:', {
+            isPauseToggle,
+            tracksLoaded: loaded,
+            multiTracks: multiTracks,
+            isPlaying: isMultiTrackPlaying
+        });
+
+        if (!loaded.length) {
+            showStatus('Nessuna traccia caricata', true);
+            console.error('❌ Nessuna traccia trovata in multiTracks');
+            return;
+        }
+        if (isPauseToggle && isMultiTrackPlaying) {
+            isMultiTrackPlaying = false;
+            loaded.forEach(n => multiTracks[n].audio.pause());
+            document.getElementById('playAllBtn').textContent = 'Play All';
+            cancelMultiProgressLoop();
+
+            if(timingMode==='click'&&clickDetectionActive){
+              stopBeatDetection();
+            }
+
+            showStatus('Multi-track in pausa');
+        } else {
+            isMultiTrackPlaying = true;
+            document.getElementById('playAllBtn').textContent = 'Pause All';
+            const master = getMasterTrackAudio();
+            const startAt = master ? master.currentTime : 0;
+            const ps = loaded.map(n => {
+                const a = multiTracks[n].audio;
+                try {
+                    a.currentTime = startAt
+                } catch {};
+                return a.play()
+            });
+
+            if(timingMode==='click'&&!isTestingBeats){
+              const metronome=getMetronomeAudio();
+              if(metronome){
+                if(!analyser){
+                  setupClickAnalysis();
+                }
+
+                // --- MODIFICA QUI ---
+                // Se la modalità automatica è attiva, NON avviare la vecchia
+                // analisi live. Resetta solo il contatore.
+                if (isAutoBeatMode) {
+                    resetBeatCounter();
+                    showStatus('Avvio con Mappa Beat Automatica');
+                } 
+                // Altrimenti, avvia la vecchia analisi live
+                else if(metronome&&analyser){ 
+                    startBeatDetection();
+                }
+                // --- FINE MODIFICA ---
+              }
+            }
+
+            Promise.allSettled(ps).then(() => {
+                const tot = document.getElementById('multiTotalTime');
+                const m = getMasterTrackAudio();
+                if (tot && m) tot.textContent = formatTime(m.duration);
+                startMultiProgressLoop();
+
+                if(timingMode==='click'&&!isTestingBeats){
+                  const metronome=getMetronomeAudio();
+                  if(metronome&&analyser){
+                    startBeatDetection();
+                  }
+                }
+
+                showStatus('Multi-track in riproduzione: ' + loaded.length + ' tracce')
+            }).catch(err => {
+                showStatus('Errore riproduzione multi-track', true);
+                console.error(err);
+                isMultiTrackPlaying = false;
+                document.getElementById('playAllBtn').textContent = 'Play All'
+            })
+        }
+    }
+
+    function startCountdownAndPlay() {
+        const playBtn = document.getElementById('playAllBtn');
+        playBtn.disabled = true;
+        let count = 3;
+        
+        const click = new Audio(COUNTDOWN_CLICK_SOUND);
+        
+        const interval = setInterval(() => {
+            if (count > 0) {
+                showStatus('Inizio in... ' + count, false, true);
+                click.play();
+                count--;
+            } else {
+                clearInterval(interval);
+                playBtn.disabled = false;
+                executePlay(false); // false means it's not a pause toggle, it's a fresh play
+            }
+        }, 1000);
+    }
+
+    function playAllTracks() {
+  // Se sta già suonando, l'azione è sempre un'azione di pausa
+  if (isMultiTrackPlaying) {
+    executePlay(true);
+    return;
+  }
+  
+  // 3. Applichiamo la stessa logica di controllo al checkbox del countdown
+  const countdownToggle = document.getElementById('countdownToggle');
+  if (countdownToggle && countdownToggle.checked) {
+    startCountdownAndPlay();
+  } else {
+    executePlay(false);
+  }
+}
+
+    function stopAllTracks(){
+      isMultiTrackPlaying=false;
+      document.getElementById('playAllBtn').textContent='Play All';
+      Object.keys(multiTracks).forEach(n=>{
+        const a=multiTracks[n]?.audio;
+        if(a){
+          a.pause();
+          a.currentTime=0;
+        }
+      });
+
+      if(timingMode==='click'&&clickDetectionActive&&!isTestingBeats){
+        stopBeatDetection();
+        beatCount=0;
+        lastBeatTime=0;
+        updateBeatCounter();
+      }
+
+      cancelMultiProgressLoop();
+      const f=document.getElementById('multiProgressFill');
+      const c=document.getElementById('multiCurrentTime');
+      if(f)f.style.width='0%';
+      if(c)c.textContent='00:00';
+      resetToFirstPage();
+      showStatus('Tutte le tracce fermate');
+    }
+
+    function addTiming(){const pg=parseInt(document.getElementById('pageNumber').value);let m=parseInt(document.getElementById('timingMinutes').value)||0;let s=parseInt(document.getElementById('timingSeconds').value)||0;if(!pg||pg<1)return showStatus('Inserisci numero pagina valido',true);s=Math.min(59,Math.max(0,s));m=Math.max(0,m);const t=m*60+s;const dur=getActivePlaybackDuration();if(dur&&t>dur)return showStatus('Tempo oltre la durata audio',true);const i=timings.findIndex(x=>x.page===pg);if(i!==-1)timings[i].time=t;else timings.push({page:pg,time:t});timings.sort((a,b)=>a.time-b.time);updateTimingList();document.getElementById('pageNumber').value='';document.getElementById('timingMinutes').value='';document.getElementById('timingSeconds').value='';showStatus('Timing aggiunto per pagina '+pg)}
+    
+    function updateTimingList(){const list=document.getElementById('timingList');if(!list)return;if(!timings.length){list.innerHTML='<div style="text-align:center;color:#95a5a6;font-style:italic;">Nessun timing impostato</div>';return}const now=getActivePlaybackCurrentTime();list.innerHTML=timings.map(t=>{const isAct=now!=null&&Math.abs(now-t.time)<2;return `<div class="timing-item ${isAct?'active':''}"><span>Pagina ${t.page}</span><span>${formatTime(t.time)}</span><button class="btn btn-danger" onclick="removeTiming(${t.page})">×</button></div>`}).join('')}
+
+    function updateTimingFromPlayback(){
+      // NON aggiornare se si è in modalità click-based timing
+      if (timingMode === 'click') return;
+
+      if (!Array.isArray(timings) || !timings.length) return;
+
+      const now = getActivePlaybackCurrentTime();
+      if (now == null) return;
+
+      let targetPage = null;
+
+      if (now < timings[0].time) {
+        targetPage = 1;
+      } else {
+        for (let i = 0; i < timings.length; i++) {
+          if (timings[i].time <= now) {
+            targetPage = timings[i].page;
+          } else {
+            break;
+          }
+        }
+      }
+
+      if (
+        targetPage &&
+        pdfDoc &&
+        targetPage !== currentPage &&
+        targetPage >= 1 &&
+        targetPage <= totalPages
+      ) {
+        goToPage(targetPage);
+      }
+
+      updateTimingList();
+    }
+
+    function removeTiming(pg){timings=timings.filter(t=>t.page!==pg);updateTimingList();showStatus('Timing rimosso per pagina '+pg)}
+    function clearTimings(){timings=[];updateTimingList();showStatus('Tutti i timing cancellati')}
+
+    // ============ CLICK-BASED TIMING FUNCTIONS ============
+
+    function getMetronomeAudio(){
+      return multiTracks['metronome']?.audio||null;
+    }
+
+    function setTimingMode(mode){
+      timingMode=mode;
+      const manualBtn=document.getElementById('manualModeBtn');
+      const clickBtn=document.getElementById('clickModeBtn');
+      const clickControls=document.getElementById('clickControls');
+      const timingContent=document.getElementById('timingPagesContent');
+
+      if(mode==='manual'){
+        manualBtn.classList.add('active');
+        clickBtn.classList.remove('active');
+        clickControls.style.display='none';
+        if(timingContent)timingContent.style.display='block';
+        stopBeatDetection();
+        showStatus('Modalità Timing Manuale attivata');
+      }else if(mode==='click'){
+        manualBtn.classList.remove('active');
+        clickBtn.classList.add('active');
+        clickControls.style.display='block';
+        if(timingContent)timingContent.style.display='none';
+        showStatus('Modalità Click-Based attivata');
+
+        const metronome=getMetronomeAudio();
+        if(!metronome){
+          updateClickStatus('⚠️ Carica una traccia Metronomo nel Multi-Track Player',false);
+        }else{
+          updateClickStatus('✓ Traccia Metronomo rilevata. Pronta per l\'uso.',false);
+        }
+      }
+    }
+
+    function setupClickAnalysis(){
+      try{
+        const metronomeAudio=getMetronomeAudio();
+        if(!metronomeAudio){
+          showStatus('Traccia Metronomo non caricata',true);
+          return false;
+        }
+
+        if(!audioContext){
+          const AudioContext=window.AudioContext||window.webkitAudioContext;
+          if(!AudioContext){
+            showStatus('Web Audio API non supportata',true);
+            return false;
+          }
+          audioContext=new AudioContext();
+        }
+
+        if(!clickSourceNode){
+          clickSourceNode=audioContext.createMediaElementSource(metronomeAudio);
+        }
+
+        if(!analyser){
+          analyser=audioContext.createAnalyser();
+          analyser.fftSize=2048;
+        }
+
+        if(!clickGainNode){
+          clickGainNode=audioContext.createGain();
+          // Riapplica il volume salvato invece di resettare a 0
+          clickGainNode.gain.value=savedMetronomeVolume;
+          console.log(`[Setup] Metronomo gain ricreato con volume: ${Math.round(savedMetronomeVolume*100)}%`);
+        }
+
+        clickSourceNode.connect(analyser);
+        analyser.connect(clickGainNode);
+        clickGainNode.connect(audioContext.destination);
+
+        return true;
+      }catch(err){
+        console.error('Errore setup click analysis:',err);
+        showStatus('Errore inizializzazione analisi audio',true);
+        return false;
+      }
+    }
+
+    function startBeatDetection(){
+      const metronome=getMetronomeAudio();
+      if(!analyser||!metronome){
+        console.warn('Analyser o traccia metronomo non disponibili');
+        return;
+      }
+
+      clickDetectionActive=true;
+      lastAudioTime=metronome.currentTime;  // Inizializza tracking tempo
+      updateClickStatus('Rilevamento beat attivo...',true);
+
+      const bufferLength=analyser.frequencyBinCount;
+      const dataArray=new Uint8Array(bufferLength);
+
+      function detectLoop(){
+        if(!clickDetectionActive){
+          updateClickStatus('Rilevamento beat fermato',false);
+          return;
+        }
+
+        // Rileva seek/loop basandosi sul currentTime
+        const metronome=getMetronomeAudio();
+        if(metronome){
+          const currentTime=metronome.currentTime;
+
+          // Rileva se c'è stato un seek (salto nella timeline)
+          if(Math.abs(currentTime-lastAudioTime)>seekThreshold){
+            // Seek rilevato! Ricalcola beatCount basandosi sul tempo corrente
+            recalculateBeatFromTime(currentTime);
+          }
+
+          lastAudioTime=currentTime;
+        }
+
+        analyser.getByteTimeDomainData(dataArray);
+
+        if(detectBeat(dataArray,clickSensitivity,minTimeBetweenBeats)){
+          beatCount++;
+
+          // Salva il beat nella history con timestamp
+          if(metronome){
+            const currentBar=Math.floor(beatCount/beatsPerBar);
+            beatHistory.push({
+              time: metronome.currentTime,
+              beat: beatCount,
+              bar: currentBar
+            });
+          }
+
+          updateBeatCounter();
+          if(!isTestingBeats){
+            checkBeatPageChange(beatCount);
+          }
+        }
+
+        beatDetectionRAF=requestAnimationFrame(detectLoop);
+      }
+
+      detectLoop();
+    }
+
+    function stopBeatDetection(){
+      clickDetectionActive=false;
+      if(beatDetectionRAF){
+        cancelAnimationFrame(beatDetectionRAF);
+        beatDetectionRAF=null;
+      }
+      const metronome=getMetronomeAudio();
+      if(metronome&&isTestingBeats){
+        metronome.pause();
+        metronome.currentTime=0;
+      }
+      lastBarForMappingUpdate=-1;
+      updateClickStatus('Rilevamento beat fermato',false);
+    }
+
+    function detectBeat(dataArray,sensitivity,minTime){
+      let sum=0;
+      let max=0;
+      for(let i=0;i<dataArray.length;i++){
+        const normalized=Math.abs(dataArray[i]-128);
+        sum+=normalized;
+        if(normalized>max)max=normalized;
+      }
+      const avg=sum/dataArray.length;
+
+      const threshold=sensitivity;
+      const now=Date.now();
+
+      if(max>threshold&&(now-lastBeatTime)>minTime){
+        lastBeatTime=now;
+        return true;
+      }
+
+      return false;
+    }
+
+    function updateBeatCounter(){
+      const totalBeatsDisplay=document.getElementById('beatCountDisplay');
+      const barDisplay=document.getElementById('barCountDisplay');
+      const beatInBarDisplay=document.getElementById('beatInBarDisplay');
+      const counter=document.getElementById('beatCounter');
+
+      const currentBar=Math.floor(beatCount/beatsPerBar);
+      const beatInBar=(beatCount%beatsPerBar)||beatsPerBar;
+
+      if(totalBeatsDisplay){
+        totalBeatsDisplay.textContent=beatCount;
+      }
+
+      if(barDisplay){
+        barDisplay.textContent=currentBar;
+      }
+
+      if(beatInBarDisplay){
+        beatInBarDisplay.textContent=beatInBar;
+      }
+
+      if(counter){
+        counter.classList.add('beat-pulse');
+        setTimeout(()=>counter.classList.remove('beat-pulse'),200);
+      }
+    }
+
+    function checkBeatPageChange(currentBeat){
+      if(!Array.isArray(beatMappings)||!beatMappings.length)return;
+
+      const currentBar=Math.floor(currentBeat/beatsPerBar);
+
+      // updateBeatMappingList() disabilitata durante playback per evitare flash PDF
+      // Il reflow causato da innerHTML causa lampeggio del canvas
+
+      let targetPage=null;
+
+      if(currentBar<beatMappings[0].beat){
+        targetPage=1;
+      }else{
+        for(let i=0;i<beatMappings.length;i++){
+          if(beatMappings[i].beat<=currentBar){
+            targetPage=beatMappings[i].page;
+          }else{
+            break;
+          }
+        }
+      }
+
+      if(targetPage&&targetPage!==currentPage){
+        goToPage(targetPage);
+      }
+    }
+
+    function resetBeatCounter(){
+      beatCount=0;
+      lastBeatTime=0;
+      lastBarForMappingUpdate=-1;
+      beatHistory=[];              // Reset beat history
+      lastAudioTime=0;             // Reset tracking tempo
+      updateBeatCounter();
+      updateBeatMappingList();
+      showStatus('Contatore battute resettato');
+    }
+
+    /**
+     * Ricalcola beatCount basandosi sul tempo corrente dell'audio
+     * Usato quando viene rilevato un seek o loop
+     */
+    function recalculateBeatFromTime(currentTime){
+      if(!beatHistory||beatHistory.length===0){
+        // Nessuna history, reset a 0
+        beatCount=0;
+        lastBeatTime=0;
+        updateBeatCounter();
+        return;
+      }
+
+      // Trova il beat più vicino (ma non oltre) al currentTime
+      let closestBeat=null;
+      let closestIndex=-1;
+
+      for(let i=beatHistory.length-1;i>=0;i--){
+        if(beatHistory[i].time<=currentTime){
+          closestBeat=beatHistory[i];
+          closestIndex=i;
+          break;
+        }
+      }
+
+      if(closestBeat){
+        // Aggiorna beatCount al valore del beat più vicino
+        beatCount=closestBeat.beat;
+      }else{
+        // Siamo prima del primo beat registrato
+        beatCount=0;
+      }
+
+      // Rimuovi i beat futuri dalla history se abbiamo fatto seek indietro
+      if(closestIndex>=0&&closestIndex<beatHistory.length-1){
+        beatHistory=beatHistory.slice(0,closestIndex+1);
+      }
+
+      lastBeatTime=Date.now();
+      updateBeatCounter();
+
+      console.log(`[Beat Sync] Seek rilevato → Ricalcolato a beat ${beatCount} (tempo: ${currentTime.toFixed(2)}s)`);
+    }
+
+    function addBeatMapping(){
+      const pageInput=document.getElementById('beatMappingPage');
+      const beatInput=document.getElementById('beatMappingBeat');
+
+      const page=parseInt(pageInput.value);
+      const beat=parseInt(beatInput.value);
+
+      if(!page||page<1){
+        showStatus('Inserisci numero pagina valido',true);
+        return;
+      }
+
+      if(beat==null||beat<0){
+        showStatus('Inserisci numero misura valido',true);
+        return;
+      }
+
+      const existing=beatMappings.findIndex(m=>m.page===page);
+      if(existing!==-1){
+        beatMappings[existing].beat=beat;
+      }else{
+        beatMappings.push({page,beat});
+      }
+
+      beatMappings.sort((a,b)=>a.beat-b.beat);
+      updateBeatMappingList();
+
+      pageInput.value='';
+      beatInput.value='';
+
+      showStatus(`Mapping aggiunto: Pagina ${page} alla misura ${beat}`);
+    }
+
+    function removeBeatMapping(page){
+      beatMappings=beatMappings.filter(m=>m.page!==page);
+      updateBeatMappingList();
+      showStatus(`Mapping per pagina ${page} rimosso`);
+    }
+
+    function clearBeatMappings(){
+      beatMappings=[];
+      updateBeatMappingList();
+      showStatus('Tutti i mapping battute cancellati');
+    }
+
+    function updateBeatMappingList(){
+      const list=document.getElementById('beatMappingList');
+      if(!list)return;
+
+      if(!beatMappings.length){
+        list.innerHTML='<div style="text-align:center;color:#95a5a6;font-style:italic;">Nessun mapping impostato</div>';
+        return;
+      }
+
+      const currentBar=Math.floor(beatCount/beatsPerBar);
+
+      list.innerHTML=beatMappings.map(m=>{
+        const isActive=currentBar>=m.beat&&(beatMappings.find(x=>x.beat>currentBar)?.page!==m.page||!beatMappings.find(x=>x.beat>currentBar));
+        return `<div class="beat-mapping-item ${isActive?'active':''}">
+          <span>Pagina ${m.page}</span>
+          <span>Misura ${m.beat}</span>
+          <button class="btn btn-danger" onclick="removeBeatMapping(${m.page})">×</button>
+        </div>`;
+      }).join('');
+    }
+
+    function toggleBeatTest(){
+      // --- NUOVO CONTROLLO ---
+      if (isAutoBeatMode) {
+          showStatus('Test non disponibile: Modalità Automatica Attiva', true);
+          return;
+      }
+      // --- FINE CONTROLLO ---
+      isTestingBeats=!isTestingBeats;
+      const btn=document.getElementById('testBeatBtn');
+
+      if(isTestingBeats){
+        const metronome=getMetronomeAudio();
+        if(!metronome){
+          showStatus('Carica prima una traccia Metronomo nel Multi-Track Player',true);
+          isTestingBeats=false;
+          return;
+        }
+
+        if(!analyser){
+          if(!setupClickAnalysis()){
+            isTestingBeats=false;
+            return;
+          }
+        }
+
+        resetBeatCounter();
+        metronome.currentTime=0;
+
+        if(audioContext&&audioContext.state==='suspended'){
+          audioContext.resume();
+        }
+
+        metronome.play().then(()=>{
+          startBeatDetection();
+          btn.textContent='Ferma Test';
+          btn.classList.remove('btn-primary');
+          btn.classList.add('btn-danger');
+          showStatus('Test rilevamento beat avviato');
+        }).catch(err=>{
+          console.error('Errore play metronomo:',err);
+          showStatus('Errore riproduzione traccia metronomo',true);
+          isTestingBeats=false;
+        });
+      }else{
+        stopBeatDetection();
+        btn.textContent='Test Rilevamento Beat';
+        btn.classList.add('btn-primary');
+        btn.classList.remove('btn-danger');
+        showStatus('Test rilevamento beat fermato');
+      }
+    }
+
+    function updateClickSensitivity(value){
+      clickSensitivity=parseFloat(value);
+      document.getElementById('clickSensitivity').value=value;
+      document.getElementById('clickSensitivityValue').value=value;
+    }
+
+    function updateMinTimeBetweenBeats(value){
+      minTimeBetweenBeats=parseInt(value);
+      document.getElementById('minTimeBetweenBeats').value=value;
+    }
+
+    /**
+     * Aggiorna il volume del metronomo durante il rilevamento beat
+     * Permette di sentire i click del metronomo senza interferire con le altre tracce
+     */
+    function updateMetronomeVolume(value){
+      const vol=parseFloat(value);
+
+      // Salva il volume per preservarlo tra reset
+      savedMetronomeVolume=vol;
+
+      // Aggiorna UI
+      document.getElementById('metronomeVolume').value=vol;
+      const volDisplay=document.getElementById('metronomeVolumeValue');
+      if(volDisplay){
+        volDisplay.textContent=Math.round(vol*100)+'%';
+      }
+
+      // Aggiorna il gain del metronomo se esiste
+      if(clickGainNode){
+        clickGainNode.gain.value=vol;
+        console.log(`[Metronomo] Volume aggiornato: ${Math.round(vol*100)}%`);
+      }
+    }
+
+    function updateBeatsPerBar(value){
+      const newValue=parseInt(value);
+      if(newValue>=1&&newValue<=16){
+        beatsPerBar=newValue;
+        document.getElementById('beatsPerBar').value=newValue;
+        updateBeatCounter();
+        updateBeatMappingList();
+      }
+    }
+
+    function updateClickStatus(message,detecting){
+      const status=document.getElementById('clickStatus');
+      if(!status)return;
+
+      status.textContent=message;
+      if(detecting){
+        status.classList.add('detecting');
+      }else{
+        status.classList.remove('detecting');
+      }
+    }
+
+    // ============ END CLICK-BASED TIMING FUNCTIONS ============
+
+    function getActivePlaybackCurrentTime(){const m=getMasterTrackAudio();return m?m.currentTime:null}
+    function getActivePlaybackDuration(){const m=getMasterTrackAudio();return m?m.duration:null}
+
+    function nextPage(){
+        if(pdfDoc&&currentPage<totalPages) {
+            
+            const newPage = currentPage + 1;
+
+            // --- NUOVA LOGICA: Registra il mapping solo in modalità REC ---
+            if (isRecordingMap && (timingMode === 'click' || isAutoBeatMode)) {
+                // globalCurrentBar viene aggiornata costantemente da startMultiProgressLoop
+                addBeatMapping(newPage, globalCurrentBar);
+                showStatus(`Mappa creata: Pagina ${newPage} -> Misura ${globalCurrentBar}`, false);
+            }
+            // --- FINE LOGICA REC ---
+
+            goToPage(newPage);
+        }
+    }
+
+    function previousPage(){
+        if(pdfDoc&&currentPage>1) {
+            
+            const newPage = currentPage - 1;
+
+            // --- NUOVA LOGICA: Registra il mapping solo in modalità REC ---
+            if (isRecordingMap && (timingMode === 'click' || isAutoBeatMode)) {
+                // globalCurrentBar viene aggiornata costantemente da startMultiProgressLoop
+                addBeatMapping(newPage, globalCurrentBar);
+                showStatus(`Mappa creata: Pagina ${newPage} -> Misura ${globalCurrentBar}`, false);
+            }
+            // --- FINE LOGICA REC ---
+
+            goToPage(newPage);
+        }
+    }
+    function goToPage(n){
+      if(!pdfDoc||n<1||n>totalPages||n===currentPage)return;
+      currentPage=n;
+      renderPage(currentPage);
+      updatePageInfo();
+      updatePerformanceDisplay(); // Aggiorna display Performance
+    }
+    function updatePageInfo(){const p=document.getElementById('pageInfo');if(p&&pdfDoc)p.textContent=`Pagina ${currentPage} di ${totalPages}`}
+
+    function renderPage(n){
+      if(!pdfDoc||!canvas||!ctx||isRenderingPage) return;
+      isRenderingPage=true;
+
+      pdfDoc.getPage(n).then(page=>{
+        const vp=page.getViewport({scale:1});
+        const cont=document.getElementById('pdfViewer');
+        const w=cont.clientWidth-40;
+        const h=cont.clientHeight-40;
+
+        console.log('📐 Container dimensions:', {
+          clientWidth: cont.clientWidth,
+          clientHeight: cont.clientHeight,
+          availableWidth: w,
+          availableHeight: h
+        });
+
+        // Verifica che il container abbia dimensioni valide
+        if(w<=0||h<=0){
+          console.warn('⚠️ Container dimensions invalid, retrying...');
+          isRenderingPage=false;
+          setTimeout(()=>renderPage(n),100);
+          return;
+        }
+
+        const sx=w/vp.width,sy=h/vp.height,sc=Math.min(sx,sy,2);
+        const sv=page.getViewport({scale:sc});
+        canvas.width=sv.width;
+        canvas.height=sv.height;
+        canvas.style.display='block';
+        canvas.style.visibility='visible';
+
+        console.log('🎨 Canvas configured:', {
+          canvasWidth: canvas.width,
+          canvasHeight: canvas.height,
+          scale: sc,
+          display: canvas.style.display,
+          visibility: canvas.style.visibility
+        });
+
+        requestAnimationFrame(()=>{
+          page.render({canvasContext:ctx,viewport:sv}).promise.then(()=>{
+            console.log('✅ PDF rendering completed for page', n);
+            if(!clickDetectionActive){
+              showStatus(`Pagina ${n} caricata`);
+            }
+            isRenderingPage=false;
+          }).catch(err=>{
+            showStatus('Errore rendering pagina',true);
+            console.error('❌ Errore rendering:',err);
+            isRenderingPage=false;
+          });
+        });
+      }).catch(err=>{
+        showStatus('Errore caricamento pagina',true);
+        console.error('❌ Errore getPage:',err);
+        isRenderingPage=false;
+      });
+    }
+    
+    function loadPDF(file) {
+    if (!file) return;
+    
+    lastPDFFile = file;
+    showStatus('Caricamento PDF in corso...');
+    
+    const r = new FileReader();
+    
+    r.onload = function() {
+        const bytes = new Uint8Array(this.result);
+        
+        // Assicurati che pdfjsLib sia disponibile globalmente
+        const loadingTask = pdfjsLib.getDocument({
+            data: bytes,
+            cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',
+            cMapPacked: true
+        });
+
+        loadingTask.promise.then(pdf => {
+            pdfDoc = pdf;
+            totalPages = pdf.numPages;
+            currentPage = 1;
+
+            // =========================================================
+            // ✅ AGGIORNAMENTO UI: Mostra/Nascondi gli elementi del PDF
+            // =========================================================
+            
+            // 1. Nasconde il messaggio "Carica un PDF per iniziare"
+            const noContentDiv = document.getElementById('noContent');
+            if (noContentDiv) {
+                noContentDiv.classList.add('hidden'); // Nascondi l'elemento
+            }
+
+            // 2. Mostra i controlli del PDF (se nascosti)
+            const pdfControlsDiv = document.getElementById('pdfControls');
+            if (pdfControlsDiv) {
+                pdfControlsDiv.classList.remove('hidden');
+            }
+
+            // 3. Mostra il canvas (dove viene renderizzato il PDF)
+            document.getElementById('pdfCanvas').classList.remove('hidden');
+
+            // 4. Mostra l'indicatore di pagina (se nascosto)
+            const pageInfoDiv = document.getElementById('pageInfo');
+            if (pageInfoDiv) {
+                pageInfoDiv.classList.remove('hidden');
+            }
+            
+            // =========================================================
+
+            // Aggiorna lo stato PDF nella sidebar
+            const badge = document.getElementById('pdfStatus');
+            if (badge) {
+                badge.textContent = file.name;
+                badge.classList.remove('danger');
+                badge.classList.add('success');
+            }
+
+            // Ritarda leggermente il rendering per assicurare che il DOM sia aggiornato
+            setTimeout(() => {
+                renderPage(1); // Funzione per disegnare la prima pagina
+                showStatus(`PDF caricato: ${totalPages} pagine`)
+            }, 100)
+
+        }).catch(err => {
+            // Logica in caso di errore di caricamento
+            showStatus('Errore caricamento PDF', true);
+            console.error('Errore loadPDF:', err);
+            resetPDFUI();
+        })
+    };
+    
+    r.onerror = function() {
+        showStatus('Errore lettura file PDF', true);
+        resetPDFUI();
+    };
+    
+    r.readAsArrayBuffer(file);
+}
+    
+    function resetPDFUI(){document.getElementById('pdfCanvas').classList.add('hidden');const badge=document.getElementById('pdfStatus');if(badge){badge.textContent='Nessun PDF';badge.classList.add('danger');badge.classList.remove('success');}}
+
+    function handleKeyboard(e){if(e.target.tagName&&e.target.tagName.toLowerCase()==='input')return;switch(e.code){case'Space':e.preventDefault();playAllTracks();break;case'ArrowLeft':e.preventDefault();previousPage();break;case'ArrowRight':e.preventDefault();nextPage();break;case'Escape':e.preventDefault();stopAllTracks();break}}
+
+    // Funzioni Loop
+    function setLoopStart() {
+      const currentTime = getActivePlaybackCurrentTime();
+      if (currentTime == null) {
+        showStatus('Nessun audio in riproduzione', true);
+        return;
+      }
+      if(loop.end != null && currentTime >= loop.end) {
+        showStatus('Inizio loop non può essere dopo la fine', true);
+        return;
+      }
+      loop.start = currentTime;
+      updateLoopUI();
+      showStatus('Inizio loop impostato a ' + formatTime(loop.start));
+    }
+
+    function setLoopEnd() {
+      const currentTime = getActivePlaybackCurrentTime();
+      if (currentTime == null) {
+        showStatus('Nessun audio in riproduzione', true);
+        return;
+      }
+      if(loop.start != null && currentTime <= loop.start) {
+        showStatus('Fine loop non può essere prima dell\'inizio', true);
+        return;
+      }
+      loop.end = currentTime;
+      updateLoopUI();
+      showStatus('Fine loop impostata a ' + formatTime(loop.end));
+    }
+
+    function toggleLoop() {
+      if(loop.start == null || loop.end == null) {
+        showStatus('Imposta prima inizio e fine del loop', true);
+        return;
+      }
+      loop.enabled = !loop.enabled;
+      const btn = document.getElementById('loopToggleBtn');
+      if (loop.enabled) {
+        btn.textContent = 'Disattiva Loop';
+        btn.classList.add('btn-danger');
+        btn.classList.remove('btn-primary');
+        showStatus('Loop ATTIVATO');
+      } else {
+        btn.textContent = 'Attiva Loop';
+        btn.classList.remove('btn-danger');
+        btn.classList.add('btn-primary');
+        showStatus('Loop DISATTIVATO');
+      }
+      updateLoopUI();
+    }
+    
+    function updateLoopUI(){
+        document.getElementById('loopStartDisplay').textContent = loop.start != null ? formatTime(loop.start) : '-:--';
+        document.getElementById('loopEndDisplay').textContent = loop.end != null ? formatTime(loop.end) : '-:--';
+        
+        const duration = getActivePlaybackDuration();
+        const barEl = document.getElementById('multiLoopBar');
+        const startEl = document.getElementById('multiLoopMarkerStart');
+        const endEl = document.getElementById('multiLoopMarkerEnd');
+
+        if(barEl && startEl && endEl){
+            if(loop.enabled && loop.start != null && loop.end != null && duration > 0){
+                const startPct = (loop.start / duration) * 100;
+                const endPct = (loop.end / duration) * 100;
+                
+                barEl.style.left = startPct + '%';
+                barEl.style.width = (endPct - startPct) + '%';
+                startEl.style.left = startPct + '%';
+                endEl.style.left = endPct + '%';
+                
+                barEl.classList.remove('hidden');
+                startEl.classList.remove('hidden');
+                endEl.classList.remove('hidden');
+            } else {
+                barEl.classList.add('hidden');
+                startEl.classList.add('hidden');
+                endEl.classList.add('hidden');
+            }
+        }
+    }
+
+    function resetToFirstPage(){
+      try{
+        if(typeof pdfDoc!== 'undefined' && pdfDoc && typeof totalPages!=='undefined' && totalPages>0){
+          currentPage = 1;
+          if(typeof renderPage==='function') renderPage(1);
+          if(typeof updatePageInfo==='function') updatePageInfo();
+        }
+      }catch(e){ console.warn('resetToFirstPage error', e); }
+    }
+
+    // Init DOM
+    document.addEventListener('DOMContentLoaded',()=>{
+      console.log('='.repeat(50));
+      console.log('🎵 SPX PDF Reader v4.0 - No Annotations');
+      console.log('='.repeat(50));
+
+      canvas=document.getElementById('pdfCanvas');
+      if(canvas)ctx=canvas.getContext('2d');
+
+      document.addEventListener('keydown',handleKeyboard);
+
+      document.getElementById('pdfInput').addEventListener('change',e=>{
+        const f=e.target.files[0];
+        if(f&&f.type==='application/pdf'){lastPDFFile=f;loadPDF(f)}else if(f)showStatus('Seleziona un file PDF valido',true)
+      });
+
+      createMultiTrackProgressBar();
+
+      setInterval(() => {
+        if (isMultiTrackPlaying) {
+          updateTimingFromPlayback();
+          updateLoopUI();
+        }
+      }, 100);
+
+      window.addEventListener('resize',()=>{if(pdfDoc&&currentPage)setTimeout(()=>renderPage(currentPage),100)});
+
+      showStatus('App inizializzata - SPAZIO: play/pause, frecce: naviga, ESC: stop');
+    });
+    function toggleBeatMapRecording() {
+        const btn = document.getElementById('recordBeatMapBtn');
+        isRecordingMap = !isRecordingMap;
+
+        if (isRecordingMap) {
+            // --- INIZIA REGISTRAZIONE ---
+            btn.textContent = '🔴 ARRESTA REC';
+            btn.classList.add('btn-danger');
+            btn.classList.remove('btn-primary');
+            
+            // Assicurati di partire da pagina 1 e resetta i contatori e la mappa
+            goToPage(1);
+            resetBeatCounter();
+            clearBeatMappings(); // Pulisci la vecchia mappa
+
+            if (isAutoBeatMode) {
+                // Modalità AUTOMATICA (Essentia): Avvia il player principale. 
+                // Il calcolo dei beat avviene in startMultiProgressLoop.
+                if (!isMultiTrackPlaying) {
+                    playAllTracks();
+                }
+            } else {
+                // Modalità MANUALE (Metronomo): Avvia il test del metronomo.
+                if (!isTestingBeats) {
+                    toggleBeatTest(); // Questa funzione deve esistere!
+                }
+            }
+            
+            showStatus('Modalità REC Mappa ATTIVA. Usa le frecce per girare pagina.', false);
+
+        } else {
+            // --- FERMA REGISTRAZIONE ---
+            btn.textContent = '⏺ Registra Mappa Beat';
+            btn.classList.remove('btn-danger');
+            btn.classList.add('btn-primary');
+
+            if (isAutoBeatMode) {
+                // Modalità AUTOMATICA: Ferma il player principale
+                if (isMultiTrackPlaying) {
+                    stopAllTracks();
+                }
+            } else {
+                // Modalità MANUALE: Ferma il test del metronomo
+                if (isTestingBeats) {
+                    toggleBeatTest();
+                }
+            }
+            showStatus('Modalità REC Mappa DISATTIVATA.', false);
+        }
+    }
+    /**
+     * Helper per caricare e decodificare il file audio per Essentia
+     */
+    async function loadAudioFileForEssentia(file) {
+
+        // Inizializza Essentia con il modulo WASM in modo asincrono
+        if (!essentia) {
+            // Verifica che EssentiaWASM e Essentia siano disponibili
+            if (typeof EssentiaWASM === 'undefined' || typeof Essentia === 'undefined') {
+                 throw new Error("La libreria Essentia.js non è stata caricata correttamente. Ricarica la pagina.");
+            }
+
+            showStatus('Inizializzazione Essentia.js (prima volta)...');
+
+            // Carica il modulo WASM in modo asincrono
+            const wasmModule = await EssentiaWASM();
+            essentia = new Essentia(wasmModule);
+
+            console.log('✅ Essentia.js inizializzata:', essentia.version);
+        }
+
+        if (!essentiaAudioContext) {
+            essentiaAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        showStatus('Decodifica audio per analisi...');
+
+        const arrayBuffer = await file.arrayBuffer();
+
+        // Decodifica l'audio
+        const audioBuffer = await essentiaAudioContext.decodeAudioData(arrayBuffer);
+
+        // Essentia si aspetta un Float32Array (usiamo solo il primo canale)
+        return essentia.arrayToVector(audioBuffer.getChannelData(0));
+    }
+
+    async function handleAutoDetectFile(file) {
+        if (!file) return;
+        
+        document.getElementById('autoDetectResults').classList.add('hidden');
+        showStatus('Analisi beat automatica in corso... (richiede tempo)');
+
+        try {
+            const audioVector = await loadAudioFileForEssentia(file);
+
+            showStatus('Estrazione ritmo... (Essentia.js)');
+
+            // Usa BeatTrackerMultiFeature per rilevare i beat (più accurato di BeatTrackerDegara)
+            const beatTracking = essentia.BeatTrackerMultiFeature(audioVector);
+            const ticks = essentia.vectorToArray(beatTracking.ticks);
+
+            // Stima il BPM dai beat rilevati
+            let bpm;
+            try {
+                // Prova a usare PercivalBpmEstimator se disponibile
+                const bpmEstimation = essentia.PercivalBpmEstimator(audioVector);
+                bpm = Math.round(bpmEstimation.bpm);
+            } catch (e) {
+                // Fallback: calcola BPM dalla distanza media tra beat
+                if (ticks.length > 1) {
+                    const avgInterval = (ticks[ticks.length - 1] - ticks[0]) / (ticks.length - 1);
+                    bpm = Math.round(60 / avgInterval);
+                } else {
+                    bpm = 0;
+                }
+            }
+
+            // Calcola una confidenza approssimativa dalla varianza dei beat intervals
+            let confidence = 0;
+            if (ticks.length > 2) {
+                const intervals = [];
+                for (let i = 1; i < ticks.length; i++) {
+                    intervals.push(ticks[i] - ticks[i-1]);
+                }
+                const avgInterval = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+                const variance = intervals.reduce((sum, interval) => sum + Math.pow(interval - avgInterval, 2), 0) / intervals.length;
+                const stdDev = Math.sqrt(variance);
+                // Confidenza più alta se i beat sono regolari (bassa deviazione standard)
+                confidence = Math.max(0, Math.min(100, 100 - (stdDev / avgInterval) * 200)).toFixed(1);
+            } else {
+                confidence = 50.0;
+            }
+
+            // Salva i risultati
+            autoDetectResultsCache = {
+                bpm: bpm,
+                ticks: ticks,
+                confidence: confidence,
+                beatsTotal: ticks.length
+            };
+
+            // Mostra i risultati nella UI
+            document.getElementById('detectedBPM').textContent = bpm;
+            document.getElementById('detectedBeats').textContent = ticks.length;
+            document.getElementById('detectedConfidence').textContent = confidence;
+            document.getElementById('autoDetectResults').classList.remove('hidden');
+            
+            showStatus(`✅ Analisi completata: ${bpm} BPM`);
+
+        } catch (error) {
+            // FIX: Mostra il messaggio d'errore specifico (error.message)
+            const errorMessage = (error && error.message) 
+                ? error.message 
+                : 'Errore generico Essentia. Controlla la console.';
+                
+            showStatus(`❌ Errore analisi automatica: ${errorMessage}`, true);
+            
+            // Console è il posto migliore per vedere i dettagli WASM/API
+            console.error('Essentia.js o Web Audio API Error Dettaglio:', error); 
+            
+            autoDetectResultsCache = null;
+        }
+    }
+
+    /**
+     * Chiamato dal bottone "Applica": attiva la modalità automatica
+     */
+    function applyAutoDetection() {
+        if (!autoDetectResultsCache) {
+            showStatus('Nessuna analisi da applicare', true);
+            return;
+        }
+
+        virtualBeatTicks = autoDetectResultsCache.ticks;
+        isAutoBeatMode = true;
+
+        console.log('✅ Mappa Beat Automatica applicata:', {
+            totalBeats: virtualBeatTicks.length,
+            bpm: autoDetectResultsCache.bpm,
+            confidence: autoDetectResultsCache.confidence
+        });
+
+        // Disabilita la UI del vecchio metronomo se esiste
+        const beatContent = document.getElementById('content-beat');
+        if (beatContent) {
+            const oldControls = beatContent.querySelectorAll('.collapsible, #testBeatBtn');
+            oldControls.forEach(el => el.style.opacity = '0.3');
+        }
+
+        // Aggiorna status se l'elemento esiste
+        const clickStatus = document.getElementById('clickStatus');
+        if (clickStatus) {
+            clickStatus.textContent = 'MODALITÀ AUTOMATICA ATTIVA';
+            clickStatus.classList.add('detecting');
+        }
+
+        // Resetta contatori e avvia da pagina 1
+        resetBeatCounter();
+        goToPage(1);
+
+        showStatus(`✅ Mappa Beat Automatica ATTIVATA (${virtualBeatTicks.length} battute rilevate)`);
+    }
+    // SPX Export/Import
+    function base64ToBlob(b64,mime){const bin=atob(b64);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:mime||'application/octet-stream'})}
+    function fileToBase64(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const s=r.result;if(typeof s==='string'){res(s.substring(s.indexOf(',')+1))}else rej(new Error('read error'))};r.onerror=()=>rej(r.error);r.readAsDataURL(file)})}
+
+    async function exportSPX(){
+      try{
+        const projectName = document.getElementById('projectName').value.trim() || 'progetto';
+        const spx={
+          version:SPX_VERSION,
+          createdAt:new Date().toISOString(),
+          projectName:projectName,
+          pdf:null,
+          tracks:{},
+          timings:Array.from(timings),
+          multiSpeed:multiPlaybackRate,
+          loop:loop,
+          clickSettings:{
+            timingMode:timingMode,
+            beatMappings:Array.from(beatMappings),
+            clickSensitivity:clickSensitivity,
+            minTimeBetweenBeats:minTimeBetweenBeats,
+            beatsPerBar:beatsPerBar
+          }
+        };
+
+        if(lastPDFFile){
+          spx.pdf={name:lastPDFFile.name||'spartito.pdf',type:lastPDFFile.type||'application/pdf',data:await fileToBase64(lastPDFFile)};
+        }
+
+        for(const name of Object.keys(multiTracks)){
+          const t=multiTracks[name];
+          if(t?.file){
+            spx.tracks[name]={name:t.file.name||name+'.wav',type:t.file.type||'audio/wav',data:await fileToBase64(t.file),volume:t.volume,muted:t.muted,solo:t.solo};
+          }
+        }
+
+        const blob=new Blob([JSON.stringify(spx)],{type:'application/json'});
+        const url=URL.createObjectURL(blob);
+        const a=document.createElement('a');
+        a.href=url;a.download=projectName+'.spx';
+        document.body.appendChild(a);a.click();a.remove();
+        URL.revokeObjectURL(url);
+        showStatus('File .spx esportato: ' + projectName + '.spx');
+      }catch(e){
+        console.error(e);
+        showStatus('Errore durante l\'export SPX',true);
+      }
+    }
+
+    function handleImportSPX(file){
+      if(!file)return;
+      const r=new FileReader();
+      r.onload=async()=>{
+        try{
+          const spx=JSON.parse(r.result);
+          await importSPX(spx);
+          showStatus('File .spx importato con successo');
+        }catch(e){
+          console.error(e);
+          showStatus('File .spx non valido',true);
+        }
+      };
+      r.onerror=()=>showStatus('Errore lettura .spx',true);
+      r.readAsText(file);
+    }
+
+    async function importSPX(spx){
+      stopAllTracks();
+      Object.keys(multiTracks).forEach(n=>{
+        const a=multiTracks[n]?.audio;
+        if(a?.src)try{URL.revokeObjectURL(a.src)}catch{}
+      });
+      multiTracks={};
+
+      if(spx.projectName){
+        document.getElementById('projectName').value = spx.projectName;
+      }
+
+      if(typeof spx.multiSpeed === 'number'){
+        multiPlaybackRate = spx.multiSpeed;
+        document.getElementById('multiSpeedSlider').value = multiPlaybackRate;
+        document.getElementById('multiSpeedValue').textContent = multiPlaybackRate.toFixed(1) + 'x';
+      }
+
+      if(spx.pdf?.data){
+        const b=base64ToBlob(spx.pdf.data,spx.pdf.type||'application/pdf');
+        const f=new File([b],spx.pdf.name||'spartito.pdf',{type:spx.pdf.type||'application/pdf'});
+        lastPDFFile=f;
+        loadPDF(f);
+      }
+      if(spx.tracks){
+        for(const name of Object.keys(spx.tracks)){
+          const t=spx.tracks[name];
+          const b=base64ToBlob(t.data,t.type||'audio/wav');
+          const f=new File([b],t.name||name+'.wav',{type:t.type||'audio/wav'});
+          loadTrack(name,f);
+          await new Promise(r=>setTimeout(r,50));
+          if(multiTracks[name]){
+            multiTracks[name].volume=typeof t.volume==='number'?t.volume:1;
+            multiTracks[name].muted=!!t.muted;
+            multiTracks[name].solo=!!t.solo;
+            const a=multiTracks[name].audio;
+            if(a){
+              a.playbackRate=multiPlaybackRate;
+            }
+          }
+        }
+        generateTrackControls();
+        updateMultiTrackButtons();
+        if(!document.getElementById('multiProgressBar'))createMultiTrackProgressBar();
+        applyAllVolumes(); // Apply global volume after import
+      }
+      if(Array.isArray(spx.timings)){
+        timings=spx.timings.filter(t=>t&&typeof t.page==='number'&&typeof t.time==='number').sort((a,b)=>a.time-b.time);
+        updateTimingList();
+      }
+
+      if(spx.loop){
+          loop = spx.loop;
+          updateLoopUI();
+      }
+
+      if(spx.clickSettings){
+        const cs=spx.clickSettings;
+
+        if(cs.timingMode){
+          timingMode=cs.timingMode;
+          setTimingMode(timingMode);
+        }
+
+        if(Array.isArray(cs.beatMappings)){
+          beatMappings=cs.beatMappings.filter(m=>m&&typeof m.page==='number'&&typeof m.beat==='number').sort((a,b)=>a.beat-b.beat);
+          updateBeatMappingList();
+        }
+
+        if(typeof cs.clickSensitivity==='number'){
+          clickSensitivity=cs.clickSensitivity;
+          updateClickSensitivity(cs.clickSensitivity);
+        }
+
+        if(typeof cs.minTimeBetweenBeats==='number'){
+          minTimeBetweenBeats=cs.minTimeBetweenBeats;
+          updateMinTimeBetweenBeats(cs.minTimeBetweenBeats);
+        }
+
+        if(typeof cs.beatsPerBar==='number'){
+          beatsPerBar=cs.beatsPerBar;
+          updateBeatsPerBar(cs.beatsPerBar);
+        }
+      }
+    }
+
+    window.addEventListener('beforeunload',()=>{
+      Object.keys(multiTracks).forEach(n=>{const a=multiTracks[n]?.audio;if(a?.src){try{URL.revokeObjectURL(a.src)}catch{}}});
+      cancelMultiProgressLoop();
+    });
+// ============================================
+// BACKEND URL E FUNZIONI AUTO-STEM
+// ============================================
+
+const BACKEND_URL = 'http://localhost:5000';
+
+async function checkBackendStatus() {
+    try {
+        const response = await fetch(`${BACKEND_URL}/health`, {
+            signal: AbortSignal.timeout(3000) // timeout 3 sec
+        });
+        const data = await response.json();
+        
+        if (data.status === 'ok') {
+            console.log('✅ Backend connesso');
+            return true;
+        }
+    } catch (error) {
+        console.error('❌ Backend non raggiungibile:', error);
+        return false;
+    }
+    return false;
+}
+
+// ============================================
+// FUNZIONI DI ELABORAZIONE (3 OPZIONI)
+// ============================================
+
+// 1. ELABORAZIONE COMPLETA: Stems + Beat Detection
+async function handleCompleteProcessing() {
+    const fileInput = document.getElementById('unifiedInput');
+    const file = fileInput.files[0];
+
+    if (!file) {
+        showStatus('⚠️ Seleziona prima un file MP3/WAV', true);
+        return;
+    }
+
+    // Verifica dimensione file (max 50MB)
+    if (file.size > 50 * 1024 * 1024) {
+        showStatus('❌ File troppo grande! Max 50MB', true);
+        return;
+    }
+
+    showStatus('🚀 Inizio elaborazione completa (Stems + Beat)...', false);
+
+    // 1. SEPARAZIONE STEMS (con backend Python)
+    await autoSeparateStems(file);
+
+    // 2. BEAT DETECTION (con Essentia.js)
+    // Aspetta un attimo per dare il tempo di completare il caricamento stems
+    setTimeout(async () => {
+        try {
+            await handleAutoDetectFile(file);
+        } catch (error) {
+            console.warn('Beat detection fallito (opzionale):', error);
+            // Non blocchiamo il workflow se il beat detection fallisce
+        }
+    }, 1000);
+}
+
+// 2. SOLO SEPARAZIONE STEMS
+async function handleOnlyStems() {
+    const fileInput = document.getElementById('unifiedInput');
+    const file = fileInput.files[0];
+
+    if (!file) {
+        showStatus('⚠️ Seleziona prima un file MP3/WAV', true);
+        return;
+    }
+
+    // Verifica dimensione file (max 50MB)
+    if (file.size > 50 * 1024 * 1024) {
+        showStatus('❌ File troppo grande! Max 50MB', true);
+        return;
+    }
+
+    showStatus('🔀 Inizio separazione stems...', false);
+    await autoSeparateStems(file);
+}
+
+// 3. SOLO BEAT DETECTION
+async function handleOnlyBeat() {
+    const fileInput = document.getElementById('unifiedInput');
+    const file = fileInput.files[0];
+
+    if (!file) {
+        showStatus('⚠️ Seleziona prima un file MP3/WAV', true);
+        return;
+    }
+
+    // Verifica dimensione file (max 50MB)
+    if (file.size > 50 * 1024 * 1024) {
+        showStatus('❌ File troppo grande! Max 50MB', true);
+        return;
+    }
+
+    showStatus('🎯 Inizio rilevamento beat...', false);
+
+    try {
+        await handleAutoDetectFile(file);
+        showStatus('✅ Beat detection completato!', false);
+    } catch (error) {
+        showStatus('❌ Errore durante il beat detection: ' + error.message, true);
+        console.error('Beat detection error:', error);
+    }
+}
+
+async function autoSeparateStems(mp3File) {
+    // Verifica backend
+    showStatus('🔍 Verifica connessione backend...');
+    const backendOk = await checkBackendStatus();
+    
+    if (!backendOk) {
+        showStatus('❌ Backend non raggiungibile!', true);
+        alert(
+            '⚠️ Backend Python non attivo!\n\n' +
+            'PRIMA DI USARE QUESTA FUNZIONE:\n\n' +
+            '1. Apri un terminale/CMD\n' +
+            '2. Vai nella cartella: spx-backend\n' +
+            '3. Esegui: python app.py\n' +
+            '4. Attendi messaggio "Spleeter pronto!"\n' +
+            '5. Poi riprova qui'
+        );
+        return;
+    }
+    
+    // Mostra progress
+    const progressDiv = document.getElementById('stemProgress');
+    const progressText = document.getElementById('stemProgressText');
+    
+    if (progressDiv) {
+        progressDiv.classList.remove('hidden');
+    }
+    
+    showStatus('🎵 Separazione stems in corso... (60-120 sec)');
+    
+    const formData = new FormData();
+    formData.append('audio', mp3File);
+    
+    try {
+        // Timeout controller (10 minuti per file grandi)
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 600000); // 10 minuti
+
+        // Timer visivo per mostrare progresso
+        const startTime = Date.now();
+        const progressInterval = setInterval(() => {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            if (progressText) {
+                progressText.innerHTML =
+                    `⏳ Elaborazione in corso...<br>` +
+                    `⏱️ Tempo trascorso: ${elapsed}s<br>` +
+                    `<strong>Non chiudere la pagina!</strong>`;
+            }
+        }, 1000);
+
+        console.log('📤 Invio file al backend per separazione stems...');
+        console.log('📁 File:', mp3File.name, 'Dimensione:', (mp3File.size / 1024 / 1024).toFixed(2), 'MB');
+
+        // Chiama backend
+        const response = await fetch(`${BACKEND_URL}/separate`, {
+            method: 'POST',
+            body: formData,
+            signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+        clearInterval(progressInterval);
+
+        console.log('📥 Risposta ricevuta dal backend. Status:', response.status);
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('❌ Errore backend:', errorText);
+            throw new Error(`Errore server: ${response.status} - ${errorText}`);
+        }
+
+        const stems = await response.json();
+        console.log('✅ Stems JSON ricevuto:', stems);
+        
+        console.log('Stems ricevuti:', stems);
+        
+        if (progressText) {
+            progressText.textContent = '✅ Stems separati! Caricamento in corso...';
+        }
+        
+        // Carica stems nel multi-track player
+        await loadStemFromBackend('vocal', stems.vocals);
+        await loadStemFromBackend('drum', stems.drums);
+        await loadStemFromBackend('bass', stems.bass);
+        // stems.other contiene resto (chitarre, piano, etc.)
+        await loadStemFromBackend('others', stems.other);
+        
+        showStatus('✅ Stems separati e caricati! Passa a Performance per suonare.');
+
+        if (progressDiv) {
+            progressDiv.classList.add('hidden');
+        }
+
+        // Switch automatico a Performance dopo 1 secondo
+        setTimeout(() => {
+            switchMainMode('performance');
+            showStatus('✅ Pronto per suonare! Clicca Play', false);
+        }, 1500);
+
+    } catch (error) {
+        console.error('❌ Errore separazione stems:', error);
+
+        // Ferma timer e nascondi progress
+        if (typeof progressInterval !== 'undefined') {
+            clearInterval(progressInterval);
+        }
+        if (progressDiv) {
+            progressDiv.classList.add('hidden');
+        }
+
+        // Gestione specifica degli errori
+        if (error.name === 'AbortError') {
+            showStatus('❌ Timeout: elaborazione troppo lunga (>10 min)', true);
+            alert(
+                '⏱️ TIMEOUT!\n\n' +
+                'L\'elaborazione ha superato i 10 minuti.\n\n' +
+                'POSSIBILI CAUSE:\n' +
+                '• File audio troppo lungo (max consigliato: 6-7 minuti)\n' +
+                '• Backend sovraccarico o bloccato\n' +
+                '• Problemi di rete\n\n' +
+                'SOLUZIONI:\n' +
+                '1. Usa un file audio più corto\n' +
+                '2. Riavvia il backend Python (CTRL+C poi python app.py)\n' +
+                '3. Controlla il terminale per errori'
+            );
+        } else if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+            showStatus('❌ Errore di connessione al backend', true);
+            alert(
+                '🔌 CONNESSIONE PERSA!\n\n' +
+                'Il backend Python non risponde.\n\n' +
+                'CONTROLLA:\n' +
+                '1. Il terminale con "python app.py" è ancora attivo?\n' +
+                '2. Ci sono errori nel terminale?\n' +
+                '3. Il backend è su http://localhost:5000?\n\n' +
+                'SOLUZIONE:\n' +
+                'Riavvia il backend Python e riprova.'
+            );
+        } else {
+            showStatus('❌ Errore: ' + error.message, true);
+            alert(
+                '❌ Errore durante la separazione!\n\n' +
+                error.message + '\n\n' +
+            'Verifica che:\n' +
+            '- Il backend Python sia attivo\n' +
+            '- Il file MP3 sia valido\n' +
+            '- Ci sia spazio su disco'
+        );
+    }
+}
+
+async function loadStemFromBackend(trackName, stemUrl) {
+    console.log(`Caricamento stem ${trackName} da ${stemUrl}`);
+    
+    try {
+        const response = await fetch(`${BACKEND_URL}${stemUrl}`);
+        
+        if (!response.ok) {
+            throw new Error(`Download failed: ${response.status}`);
+        }
+        
+        const blob = await response.blob();
+        
+        // Converti blob in File object
+        const file = new File([blob], `${trackName}.mp3`, { 
+            type: 'audio/mpeg' 
+        });
+        
+        // Carica nel multi-track usando la funzione esistente
+        loadTrack(trackName, file);
+        
+        console.log(`✅ Stem ${trackName} caricato`);
+        
+    } catch (error) {
+        console.error(`❌ Errore caricamento stem ${trackName}:`, error);
+        showStatus(`Errore caricamento ${trackName}`, true);
+    }
+}
+}
+</script>
+<!-- Essentia.js per beat detection - WASM + Core -->
+<script src="https://cdn.jsdelivr.net/npm/essentia.js@0.1.3/dist/essentia-wasm.web.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/essentia.js@0.1.3/dist/essentia.js-core.js"></script>
+
+</body>
+</html>
